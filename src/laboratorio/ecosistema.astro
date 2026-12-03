@@ -1,0 +1,237 @@
+---
+// Laboratorio de la portada con el Ecosistema J&Y (fase A). SOLO EXISTE EN
+// DESARROLLO: la ruta la registra astro.config.mjs únicamente con `astro dev`.
+// Usa los mismos componentes que usará el Home; el panel es solo de aquí.
+// ?glb=original carga el GLB sin comprimir (para comparar).
+import Base from '../layouts/Base.astro';
+import PortadaEcosistema from '../components/PortadaEcosistema.astro';
+import original from '../assets/ecosistema/ecosistema_jy.glb?url';
+import { ENTRADA, ZONAS } from '../scripts/ecosistema/datos';
+
+const usarOriginal = Astro.url.searchParams.get('glb') === 'original';
+---
+<Base title="Laboratorio · Portada Ecosistema">
+  <PortadaEcosistema lab glb={usarOriginal ? original : undefined} siguiente="#lab-siguiente" />
+
+  <section class="lab-relleno" id="lab-siguiente">
+    <div class="wrap">
+      <p class="lab__marca">Laboratorio · no se publica</p>
+      <p class="lab-relleno__t">Sección siguiente (relleno: al volver arriba la portada no repite la entrada)</p>
+    </div>
+  </section>
+
+  <aside class="dev" data-lab-panel aria-label="Panel de pruebas">
+    <details open>
+      <summary>Panel de pruebas · Ecosistema</summary>
+      <div class="dev__cuerpo">
+        <fieldset>
+          <legend>Entrada</legend>
+          <div class="dev__fila">
+            <button type="button" data-entrada>Repetir entrada</button>
+            <button type="button" data-lento>Entrada lenta ×4</button>
+          </div>
+          <label class="dev__campo">Instante <output data-t>fin</output>
+            <input type="range" min="0" max={ENTRADA.fin} step="10" value={ENTRADA.fin} data-instante />
+          </label>
+        </fieldset>
+        <fieldset>
+          <legend>Efectos</legend>
+          <div class="dev__fila dev__fila--wrap">
+            {[1, 2, 3, 4, 5, 6].map((n) => <button type="button" data-pulso={n - 1}>Pista {n}</button>)}
+          </div>
+          <div class="dev__fila dev__fila--wrap">
+            {ZONAS.map((z) => <button type="button" data-barrer={z.id}>{z.id.slice(0, 4)}</button>)}
+          </div>
+          <label class="dev__chk"><input type="checkbox" checked data-ocasionales /> Pulsos ocasionales (cada 5,2 s, máx. 8)</label>
+          <label class="dev__chk"><input type="checkbox" checked data-paralaje /> Paralaje del cursor</label>
+        </fieldset>
+        <fieldset>
+          <legend>Calidad</legend>
+          <div class="dev__fila">
+            <button type="button" data-perfil="alta">Alta</button>
+            <button type="button" data-perfil="equilibrada">Equil.</button>
+            <button type="button" data-perfil="ligera">Ligera</button>
+          </div>
+          <label class="dev__chk"><input type="checkbox" data-comparar /> Render de Blender encima (50 %)</label>
+          <div class="dev__fila">
+            <a href={usarOriginal ? '?' : '?glb=original'}>{usarOriginal ? 'Usar GLB comprimido' : 'Usar GLB original'}</a>
+          </div>
+          <button type="button" data-costo>Medir costo por cuadro</button>
+        </fieldset>
+        <pre class="dev__datos" data-datos>Cargando…</pre>
+      </div>
+    </details>
+  </aside>
+</Base>
+
+<script>
+  import type { NombrePerfil } from '../scripts/ecosistema/montaje';
+  import { ENTRADA } from '../scripts/ecosistema/datos';
+
+  const panel = document.querySelector<HTMLElement>('[data-lab-panel]')!;
+  const datos = panel.querySelector<HTMLElement>('[data-datos]')!;
+  const raiz = document.querySelector<HTMLElement>('[data-eco]')!;
+  const $ = <T extends HTMLElement>(s: string) => panel.querySelector<T>(s)!;
+
+  const esperar = () => new Promise<void>((r) => (window.__eco ? r() : setTimeout(() => esperar().then(r), 50)));
+  await esperar();
+  const m = await window.__eco!;
+  if (!m) {
+    datos.textContent = 'Sin 3D: se muestra el render (sin WebGL 2, movimiento reducido o falla).';
+  } else {
+    const { escena, modelo } = m;
+    let ultimo = 0;
+    let cuadros = 0;
+    escena.despues.add((ms) => {
+      ultimo = ms;
+      cuadros++;
+    });
+    const mostrar = () => {
+      const i = escena.renderer.info;
+      const mt = modelo.metricas;
+      datos.textContent = [
+        `perfil ${m.perfil} · AO ${escena.op.ao ? 'sí' : 'no'} · dpr ${escena.renderer.getPixelRatio().toFixed(2)}`,
+        `lienzo ${escena.renderer.domElement.width}×${escena.renderer.domElement.height}`,
+        `GLB ${(mt.bytes / 1024).toFixed(0)} KB · lectura ${mt.msDecodificado.toFixed(0)} ms`,
+        `mallas ${mt.mallas} · triángulos ${mt.triangulos.toLocaleString('es')}`,
+        `llamadas ${i.render.calls} · último cuadro ${ultimo.toFixed(2)} ms`,
+        `cuadros dibujados ${cuadros}`,
+        mt.avisos.length ? `AVISOS:\n${mt.avisos.join('\n')}` : 'Modelo validado (4 zonas, 6 pistas, 7 terminales)',
+      ].join('\n');
+    };
+    setInterval(mostrar, 400);
+    mostrar();
+
+    $('[data-entrada]').addEventListener('click', () => m.entrada());
+    $('[data-lento]').addEventListener('click', () => {
+      // simula la entrada a 1/4 de velocidad recorriendo los instantes
+      const t0 = performance.now();
+      raiz.classList.add('is-entra');
+      const paso = () => {
+        const t = (performance.now() - t0) / 4;
+        m.instante(Math.min(t, ENTRADA.fin - 1));
+        if (t < ENTRADA.fin) requestAnimationFrame(paso);
+        else m.instante(ENTRADA.fin);
+      };
+      paso();
+    });
+    const inst = $<HTMLInputElement>('[data-instante]');
+    inst.addEventListener('input', () => {
+      const t = Number(inst.value);
+      $('[data-t]').textContent = t >= ENTRADA.fin ? 'fin' : `${t} ms`;
+      m.instante(t);
+    });
+    panel.querySelectorAll<HTMLButtonElement>('[data-pulso]').forEach((b) => b.addEventListener('click', () => m.pulso(Number(b.dataset.pulso))));
+    panel.querySelectorAll<HTMLButtonElement>('[data-barrer]').forEach((b) => b.addEventListener('click', () => m.barrer(b.dataset.barrer as never, 0.85)));
+    $<HTMLInputElement>('[data-ocasionales]').addEventListener('change', (e) => (m.ocasionales = (e.target as HTMLInputElement).checked));
+    $<HTMLInputElement>('[data-paralaje]').addEventListener('change', (e) => (m.paralaje = (e.target as HTMLInputElement).checked));
+    panel.querySelectorAll<HTMLButtonElement>('[data-perfil]').forEach((b) => b.addEventListener('click', () => m.usarPerfil(b.dataset.perfil as NombrePerfil)));
+    $<HTMLInputElement>('[data-comparar]').addEventListener('change', (e) => raiz.classList.toggle('lab-comparar', (e.target as HTMLInputElement).checked));
+    $('[data-costo]').addEventListener('click', () => {
+      const ms = escena.costo(10);
+      $('[data-costo]').textContent = `Costo: ${ms.toFixed(2)} ms/cuadro (${m.perfil})`;
+    });
+  }
+</script>
+
+<style>
+  .lab-relleno {
+    padding-block: 5rem;
+    min-height: 70svh;
+    display: flex;
+    align-items: center;
+    background: var(--paper);
+  }
+  .lab-relleno__t {
+    font-size: var(--t-h3);
+    color: var(--ink-3);
+  }
+  .lab__marca {
+    font-family: var(--f-code);
+    font-size: 0.75rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--orange-strong);
+    margin-bottom: 0.75rem;
+  }
+  /* comparar: el render de Blender a media opacidad sobre el 3D */
+  :global(.lab-comparar.is-3d) :global(.eco__img) {
+    opacity: 0.5 !important;
+    z-index: 1;
+  }
+
+  .dev {
+    position: fixed;
+    right: 0.75rem;
+    bottom: 0.75rem;
+    z-index: 60;
+    width: 18rem;
+    max-height: calc(100svh - var(--header-h) - 1.5rem);
+    overflow: auto;
+    background: rgba(6, 11, 22, 0.94);
+    color: #dbe4f0;
+    border: 1px solid rgba(169, 183, 204, 0.25);
+    border-radius: 8px;
+    font: 500 0.74rem/1.35 var(--f-code);
+  }
+  .dev summary {
+    padding: 0.6rem 0.8rem;
+    cursor: pointer;
+    font-weight: 600;
+  }
+  .dev__cuerpo {
+    padding: 0 0.8rem 0.8rem;
+    display: grid;
+    gap: 0.6rem;
+  }
+  .dev fieldset {
+    border: 1px solid rgba(169, 183, 204, 0.2);
+    border-radius: 6px;
+    padding: 0.5rem 0.6rem 0.6rem;
+    display: grid;
+    gap: 0.35rem;
+  }
+  .dev legend {
+    padding-inline: 0.3rem;
+    color: #f08a5f;
+  }
+  .dev button {
+    font: inherit;
+    color: inherit;
+    background: rgba(169, 183, 204, 0.12);
+    border: 1px solid rgba(169, 183, 204, 0.3);
+    border-radius: 4px;
+    padding: 0.25rem 0.5rem;
+    cursor: pointer;
+  }
+  .dev button:hover {
+    background: rgba(240, 138, 95, 0.25);
+  }
+  .dev a {
+    color: #f08a5f;
+  }
+  .dev__fila {
+    display: flex;
+    gap: 0.35rem;
+  }
+  .dev__fila--wrap {
+    flex-wrap: wrap;
+  }
+  .dev__chk,
+  .dev__campo {
+    display: flex;
+    gap: 0.45rem;
+    align-items: center;
+  }
+  .dev__campo {
+    flex-wrap: wrap;
+  }
+  .dev__campo input {
+    width: 100%;
+  }
+  .dev__datos {
+    margin: 0;
+    white-space: pre-wrap;
+    color: #a9b7cc;
+  }
+</style>

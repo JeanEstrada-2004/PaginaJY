@@ -1,0 +1,22 @@
+Portada anterior (edificio con rótulos), reemplazada el 2026-11-29 por la portada
+del Ecosistema J&Y (components/PortadaEcosistema.astro + Ecosistema.astro).
+
+Para restaurarla:
+1. Volver a copiar Hero.astro y Edificio.astro a src/components/.
+2. Copiar img/* a public/img/portada/.
+3. Agregar a src/data/site.ts el bloque PORTADA_SISTEMAS de abajo.
+4. En src/pages/index.astro usar <Hero /> en vez de <PortadaEcosistema />.
+5. En src/scripts/home.ts, la función hero() manejaba los rótulos ([data-ed]) y el giro con el cursor
+   (ver el historial de git del 2026-11-29).
+
+--- src/data/site.ts ---
+/**
+ * Rótulos del edificio de portada. x/y: borde del rótulo; n: nodo en el edificio;
+ * d: cable (px de la imagen original, ver components/Edificio.astro).
+ */
+export const PORTADA_SISTEMAS = [
+  { id: 'seguridad', t: ['Seguridad', 'electrónica'], x: 540, y: 175, izq: true, n: [625, 268], d: 'M520 175C598 175 612 222 625 268', href: '/servicios/#seguridad' },
+  { id: 'tic', t: ['Infraestructura', 'TIC'], x: 1190, y: 78, izq: false, n: [1048, 170], d: 'M1210 76C1112 68 1068 112 1048 170', href: '/servicios/#infraestructura' },
+  { id: 'hospital', t: ['Sistemas', 'hospitalarios'], x: 1325, y: 352, izq: false, n: [1234, 427], d: 'M1345 354C1292 354 1258 385 1234 427', href: '#hospital' },
+  { id: 'electricidad', t: ['Electricidad y', 'automatización'], x: 1345, y: 600, izq: false, n: [1252, 708], d: 'M1365 601C1306 602 1284 662 1252 708', href: '/servicios/#electricidad' },
+] as const;

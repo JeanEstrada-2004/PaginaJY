@@ -1,0 +1,2869 @@
+{
+  "version_esquema": 1,
+  "archivo": "hospital_jy.glb",
+  "unidades": "metros de la maqueta (1 unidad Blender = 1 unidad glTF)",
+  "coordenadas": "glTF/Three.js Y-up; conversion Blender (x,y,z) -> (x,z,-y); coordenadas globales antes de centrar/escalar",
+  "bounds": {
+    "min": [
+      -11.95,
+      -0.44,
+      -6.3
+    ],
+    "max": [
+      9.45,
+      14.2,
+      7.315
+    ],
+    "centro": [
+      -1.25,
+      6.88,
+      0.5075
+    ]
+  },
+  "camera_general": {
+    "position": [
+      5.2,
+      9.9,
+      42.0
+    ],
+    "target": [
+      -1.1,
+      6.65,
+      0.0
+    ],
+    "tipo": "orthographic",
+    "ortho_scale_blender": 26.0
+  },
+  "sistemas": {
+    "SYS_DATACENTER": {
+      "nodo": "SYS_DATACENTER",
+      "mallas": [
+        "DC_Rack_01",
+        "DC_Rack_02",
+        "DC_Rack_03",
+        "DC_RackPanel_01",
+        "DC_RackPanel_02",
+        "DC_RackPanel_03",
+        "DC_Server_01_01",
+        "DC_Server_01_02",
+        "DC_Server_01_03",
+        "DC_Server_01_04",
+        "DC_Server_01_05",
+        "DC_Server_02_01",
+        "DC_Server_02_02",
+        "DC_Server_02_03",
+        "DC_Server_02_04",
+        "DC_Server_02_05",
+        "DC_Server_03_01",
+        "DC_Server_03_02",
+        "DC_Server_03_03",
+        "DC_Server_03_04",
+        "DC_Server_03_05",
+        "DC_Rack01_LED01",
+        "DC_Rack01_LED02",
+        "DC_Rack01_LED03",
+        "DC_Rack01_LED04",
+        "DC_Rack01_LED06",
+        "DC_Rack02_LED01",
+        "DC_Rack02_LED02",
+        "DC_Rack02_LED03",
+        "DC_Rack02_LED04",
+        "DC_Rack02_LED05",
+        "DC_Rack03_LED01",
+        "DC_Rack03_LED02",
+        "DC_Rack03_LED03",
+        "DC_Rack03_LED04",
+        "DC_Rack03_LED05",
+        "JY_05A_Rack1_Vent0",
+        "JY_05A_Rack1_Vent1",
+        "JY_05A_Rack1_Vent2",
+        "JY_05A_Rack1_Vent3",
+        "JY_05A_Rack1_Vent4",
+        "JY_05A_Rack1_Tirador",
+        "JY_05A_Rack2_Vent0",
+        "JY_05A_Rack2_Vent1",
+        "JY_05A_Rack2_Vent2",
+        "JY_05A_Rack2_Vent3",
+        "JY_05A_Rack2_Vent4",
+        "JY_05A_Rack2_Tirador",
+        "JY_05A_Rack3_Vent0",
+        "JY_05A_Rack3_Vent1",
+        "JY_05A_Rack3_Vent2",
+        "JY_05A_Rack3_Vent3",
+        "JY_05A_Rack3_Vent4",
+        "JY_05A_Rack3_Tirador"
+      ],
+      "bounds": {
+        "min": [
+          -5.0,
+          0.15,
+          -2.0
+        ],
+        "max": [
+          -1.2,
+          2.35,
+          -0.86622
+        ],
+        "centro": [
+          -3.1,
+          1.25,
+          -1.43311
+        ]
+      },
+      "camera_sugerida": {
+        "target": [
+          -3.1,
+          1.25,
+          -1.43311
+        ],
+        "position": [
+          -0.9,
+          2.15,
+          10.56689
+        ]
+      }
+    },
+    "SYS_POWER": {
+      "nodo": "SYS_POWER",
+      "mallas": [
+        "TEC_UPS_01",
+        "TEC_Tablero_01",
+        "TEC_UPS_Display",
+        "JY_05A_TEC_UPS_01_Tirador",
+        "JY_05A_TEC_UPS_01_Vent0",
+        "JY_05A_TEC_UPS_01_Vent1",
+        "JY_05A_TEC_UPS_01_Vent2",
+        "JY_05A_TEC_UPS_01_Vent3",
+        "JY_05A_TEC_Tablero_01_Tirador",
+        "JY_05A_TEC_Tablero_01_Vent0",
+        "JY_05A_TEC_Tablero_01_Vent1",
+        "JY_05A_TEC_Tablero_01_Vent2",
+        "JY_05A_TEC_Tablero_01_Vent3"
+      ],
+      "bounds": {
+        "min": [
+          3.4,
+          0.2,
+          -3.55
+        ],
+        "max": [
+          4.8,
+          2.4,
+          -0.93217
+        ],
+        "centro": [
+          4.1,
+          1.3,
+          -2.24108
+        ]
+      },
+      "camera_sugerida": {
+        "target": [
+          4.1,
+          1.3,
+          -2.24108
+        ],
+        "position": [
+          6.3,
+          2.2,
+          9.75892
+        ]
+      }
+    },
+    "SYS_NETWORK": {
+      "nodo": "SYS_NETWORK",
+      "mallas": [
+        "JY_AG_NET_Montante_01",
+        "JY_AG_NET_Montante_02",
+        "JY_AG_NET_Montante_03",
+        "JY_AG_NET_P00_Principal_01",
+        "JY_AG_NET_P00_Principal_02",
+        "JY_AG_NET_P00_Soporte_01_Base",
+        "JY_AG_NET_P00_Soporte_01_Varilla1",
+        "JY_AG_NET_P00_Soporte_01_Varilla2",
+        "JY_AG_NET_P00_Soporte_02_Base",
+        "JY_AG_NET_P00_Soporte_02_Varilla1",
+        "JY_AG_NET_P00_Soporte_02_Varilla2",
+        "JY_AG_NET_P00_Soporte_03_Base",
+        "JY_AG_NET_P00_Soporte_03_Varilla1",
+        "JY_AG_NET_P00_Soporte_03_Varilla2",
+        "JY_AG_NET_P00_Soporte_04_Base",
+        "JY_AG_NET_P00_Soporte_04_Varilla1",
+        "JY_AG_NET_P00_Soporte_04_Varilla2",
+        "JY_AG_NET_P00_Soporte_05_Base",
+        "JY_AG_NET_P00_Soporte_05_Varilla1",
+        "JY_AG_NET_P00_Soporte_05_Varilla2",
+        "JY_AG_NET_P00_Rack_01",
+        "JY_AG_NET_P00_Rack_02",
+        "JY_AG_NET_P00_Rack_03",
+        "JY_AG_NET_P00_CCTV_01",
+        "JY_AG_NET_P01_Principal_01",
+        "JY_AG_NET_P01_Principal_02",
+        "JY_AG_NET_P01_Soporte_01_Base",
+        "JY_AG_NET_P01_Soporte_01_Varilla1",
+        "JY_AG_NET_P01_Soporte_01_Varilla2",
+        "JY_AG_NET_P01_Soporte_02_Base",
+        "JY_AG_NET_P01_Soporte_02_Varilla1",
+        "JY_AG_NET_P01_Soporte_02_Varilla2",
+        "JY_AG_NET_P01_Soporte_03_Base",
+        "JY_AG_NET_P01_Soporte_03_Varilla1",
+        "JY_AG_NET_P01_Soporte_03_Varilla2",
+        "JY_AG_NET_P01_Soporte_04_Base",
+        "JY_AG_NET_P01_Soporte_04_Varilla1",
+        "JY_AG_NET_P01_Soporte_04_Varilla2",
+        "JY_AG_NET_P01_Soporte_05_Base",
+        "JY_AG_NET_P01_Soporte_05_Varilla1",
+        "JY_AG_NET_P01_Soporte_05_Varilla2",
+        "JY_AG_NET_P01_CCTV_01",
+        "JY_AG_NET_P01_CCTV_02",
+        "JY_AG_NET_P02_Principal_01",
+        "JY_AG_NET_P02_Principal_02",
+        "JY_AG_NET_P02_Soporte_01_Base",
+        "JY_AG_NET_P02_Soporte_01_Varilla1",
+        "JY_AG_NET_P02_Soporte_01_Varilla2",
+        "JY_AG_NET_P02_Soporte_02_Base",
+        "JY_AG_NET_P02_Soporte_02_Varilla1",
+        "JY_AG_NET_P02_Soporte_02_Varilla2",
+        "JY_AG_NET_P02_Soporte_03_Base",
+        "JY_AG_NET_P02_Soporte_03_Varilla1",
+        "JY_AG_NET_P02_Soporte_03_Varilla2",
+        "JY_AG_NET_P02_Soporte_04_Base",
+        "JY_AG_NET_P02_Soporte_04_Varilla1",
+        "JY_AG_NET_P02_Soporte_04_Varilla2",
+        "JY_AG_NET_P02_Soporte_05_Base",
+        "JY_AG_NET_P02_Soporte_05_Varilla1",
+        "JY_AG_NET_P02_Soporte_05_Varilla2",
+        "JY_AG_NET_P02_CCTV_01",
+        "JY_AG_NET_P02_TomaRuta",
+        "JY_AG_NET_P02_Toma",
+        "JY_AG_NET_P02_Toma_Puerto",
+        "JY_AG_NET_P03_Principal_01",
+        "JY_AG_NET_P03_Principal_02",
+        "JY_AG_NET_P03_Soporte_01_Base",
+        "JY_AG_NET_P03_Soporte_01_Varilla1",
+        "JY_AG_NET_P03_Soporte_01_Varilla2",
+        "JY_AG_NET_P03_Soporte_02_Base",
+        "JY_AG_NET_P03_Soporte_02_Varilla1",
+        "JY_AG_NET_P03_Soporte_02_Varilla2",
+        "JY_AG_NET_P03_Soporte_03_Base",
+        "JY_AG_NET_P03_Soporte_03_Varilla1",
+        "JY_AG_NET_P03_Soporte_03_Varilla2",
+        "JY_AG_NET_P03_Soporte_04_Base",
+        "JY_AG_NET_P03_Soporte_04_Varilla1",
+        "JY_AG_NET_P03_Soporte_04_Varilla2",
+        "JY_AG_NET_P03_Soporte_05_Base",
+        "JY_AG_NET_P03_Soporte_05_Varilla1",
+        "JY_AG_NET_P03_Soporte_05_Varilla2",
+        "JY_AG_NET_P03_CCTV_01",
+        "JY_AG_NET_P03_TomaRuta",
+        "JY_AG_NET_P03_Toma",
+        "JY_AG_NET_P03_Toma_Puerto"
+      ],
+      "bounds": {
+        "min": [
+          -5.6,
+          2.35,
+          -5.66
+        ],
+        "max": [
+          6.5,
+          12.6,
+          4.15
+        ],
+        "centro": [
+          0.45,
+          7.475,
+          -0.755
+        ]
+      },
+      "camera_sugerida": {
+        "target": [
+          0.45,
+          7.475,
+          -0.755
+        ],
+        "position": [
+          2.65,
+          8.375,
+          11.245
+        ]
+      }
+    },
+    "SYS_CCTV": {
+      "nodo": "SYS_CCTV",
+      "mallas": [
+        "JY_AD_CCTV_P00_01_Base",
+        "JY_AD_CCTV_P00_01_Anillo",
+        "JY_AD_CCTV_P00_01_Domo",
+        "JY_AD_CCTV_P00_01_Lente",
+        "JY_AD_CCTV_P01_02_Base",
+        "JY_AD_CCTV_P01_02_Anillo",
+        "JY_AD_CCTV_P01_02_Domo",
+        "JY_AD_CCTV_P01_02_Lente",
+        "JY_AD_CCTV_P01_03_Base",
+        "JY_AD_CCTV_P01_03_Anillo",
+        "JY_AD_CCTV_P01_03_Domo",
+        "JY_AD_CCTV_P01_03_Lente",
+        "JY_AD_CCTV_P02_04_Base",
+        "JY_AD_CCTV_P02_04_Anillo",
+        "JY_AD_CCTV_P02_04_Domo",
+        "JY_AD_CCTV_P02_04_Lente",
+        "JY_AD_CCTV_P03_05_Base",
+        "JY_AD_CCTV_P03_05_Anillo",
+        "JY_AD_CCTV_P03_05_Domo",
+        "JY_AD_CCTV_P03_05_Lente",
+        "JY_06B_Monitor1_Base",
+        "JY_06B_Monitor1_Soporte",
+        "JY_06B_Monitor1_Marco",
+        "JY_06B_Monitor1_Pantalla",
+        "JY_06B_Monitor1_Vista1_Fondo",
+        "JY_06B_Monitor1_Vista1_Piso",
+        "JY_06B_Monitor1_Vista1_Muro",
+        "JY_06B_Monitor1_Vista1_Puerta",
+        "JY_06B_Monitor1_Vista1_Estado",
+        "JY_06B_Monitor1_Vista2_Fondo",
+        "JY_06B_Monitor1_Vista2_Piso",
+        "JY_06B_Monitor1_Vista2_Muro",
+        "JY_06B_Monitor1_Vista2_Puerta",
+        "JY_06B_Monitor1_Vista2_Estado",
+        "JY_06B_Monitor1_Vista3_Fondo",
+        "JY_06B_Monitor1_Vista3_Piso",
+        "JY_06B_Monitor1_Vista3_Muro",
+        "JY_06B_Monitor1_Vista3_Puerta",
+        "JY_06B_Monitor1_Vista3_Estado",
+        "JY_06B_Monitor1_Vista4_Fondo",
+        "JY_06B_Monitor1_Vista4_Piso",
+        "JY_06B_Monitor1_Vista4_Muro",
+        "JY_06B_Monitor1_Vista4_Puerta",
+        "JY_06B_Monitor1_Vista4_Estado",
+        "JY_06B_Monitor1_LED",
+        "JY_06B_Monitor2_Base",
+        "JY_06B_Monitor2_Soporte",
+        "JY_06B_Monitor2_Marco",
+        "JY_06B_Monitor2_Pantalla",
+        "JY_06B_Monitor2_Vista1_Fondo",
+        "JY_06B_Monitor2_Vista1_Piso",
+        "JY_06B_Monitor2_Vista1_Muro",
+        "JY_06B_Monitor2_Vista1_Puerta",
+        "JY_06B_Monitor2_Vista1_Estado",
+        "JY_06B_Monitor2_Vista2_Fondo",
+        "JY_06B_Monitor2_Vista2_Piso",
+        "JY_06B_Monitor2_Vista2_Muro",
+        "JY_06B_Monitor2_Vista2_Puerta",
+        "JY_06B_Monitor2_Vista2_Estado",
+        "JY_06B_Monitor2_Vista3_Fondo",
+        "JY_06B_Monitor2_Vista3_Piso",
+        "JY_06B_Monitor2_Vista3_Muro",
+        "JY_06B_Monitor2_Vista3_Puerta",
+        "JY_06B_Monitor2_Vista3_Estado",
+        "JY_06B_Monitor2_Vista4_Fondo",
+        "JY_06B_Monitor2_Vista4_Piso",
+        "JY_06B_Monitor2_Vista4_Muro",
+        "JY_06B_Monitor2_Vista4_Puerta",
+        "JY_06B_Monitor2_Vista4_Estado",
+        "JY_06B_Monitor2_LED",
+        "JY_06B_Monitor3_Base",
+        "JY_06B_Monitor3_Soporte",
+        "JY_06B_Monitor3_Marco",
+        "JY_06B_Monitor3_Pantalla",
+        "JY_06B_Monitor3_Vista1_Fondo",
+        "JY_06B_Monitor3_Vista1_Piso",
+        "JY_06B_Monitor3_Vista1_Muro",
+        "JY_06B_Monitor3_Vista1_Puerta",
+        "JY_06B_Monitor3_Vista1_Estado",
+        "JY_06B_Monitor3_Vista2_Fondo",
+        "JY_06B_Monitor3_Vista2_Piso",
+        "JY_06B_Monitor3_Vista2_Muro",
+        "JY_06B_Monitor3_Vista2_Puerta",
+        "JY_06B_Monitor3_Vista2_Estado",
+        "JY_06B_Monitor3_Vista3_Fondo",
+        "JY_06B_Monitor3_Vista3_Piso",
+        "JY_06B_Monitor3_Vista3_Muro",
+        "JY_06B_Monitor3_Vista3_Puerta",
+        "JY_06B_Monitor3_Vista3_Estado",
+        "JY_06B_Monitor3_Vista4_Fondo",
+        "JY_06B_Monitor3_Vista4_Piso",
+        "JY_06B_Monitor3_Vista4_Muro",
+        "JY_06B_Monitor3_Vista4_Puerta",
+        "JY_06B_Monitor3_Vista4_Estado",
+        "JY_06B_Monitor3_LED",
+        "JY_06B_NVR_Cuerpo",
+        "JY_06B_NVR_Frontal",
+        "JY_06B_NVR_Display",
+        "JY_06B_NVR_LED_0",
+        "JY_06B_NVR_LED_1",
+        "JY_06B_NVR_LED_2"
+      ],
+      "bounds": {
+        "min": [
+          -7.2519,
+          2.76977,
+          -2.94906
+        ],
+        "max": [
+          4.95,
+          12.596,
+          2.75488
+        ],
+        "centro": [
+          -1.15095,
+          7.68288,
+          -0.09709
+        ]
+      },
+      "camera_sugerida": {
+        "target": [
+          -1.15095,
+          7.68288,
+          -0.09709
+        ],
+        "position": [
+          1.04905,
+          8.58288,
+          11.90291
+        ]
+      }
+    },
+    "SYS_ACCESS": {
+      "nodo": "SYS_ACCESS",
+      "mallas": [
+        "JY_AD_ACC_P01_01_Cuerpo",
+        "JY_AD_ACC_P01_01_Pantalla",
+        "JY_AD_ACC_P01_01_LED",
+        "JY_AD_ACC_P02_02_Cuerpo",
+        "JY_AD_ACC_P02_02_Pantalla",
+        "JY_AD_ACC_P02_02_LED",
+        "JY_AD_ACC_P02_03_Cuerpo",
+        "JY_AD_ACC_P02_03_Pantalla",
+        "JY_AD_ACC_P02_03_LED",
+        "JY_AD_ACC_P03_04_Cuerpo",
+        "JY_AD_ACC_P03_04_Pantalla",
+        "JY_AD_ACC_P03_04_LED",
+        "JY_AD_ACC_P03_05_Cuerpo",
+        "JY_AD_ACC_P03_05_Pantalla",
+        "JY_AD_ACC_P03_05_LED"
+      ],
+      "bounds": {
+        "min": [
+          -4.09,
+          4.51,
+          -5.7
+        ],
+        "max": [
+          4.09,
+          11.15,
+          -5.616
+        ],
+        "centro": [
+          0.0,
+          7.83,
+          -5.658
+        ]
+      },
+      "camera_sugerida": {
+        "target": [
+          0.0,
+          7.83,
+          -5.658
+        ],
+        "position": [
+          2.2,
+          8.73,
+          6.342
+        ]
+      }
+    },
+    "SYS_FIRE": {
+      "nodo": "SYS_FIRE",
+      "mallas": [
+        "JY_AD_FIRE_P00_DET01_Base",
+        "JY_AD_FIRE_P00_DET01_Cuerpo",
+        "JY_AD_FIRE_P00_DET01_Anillo",
+        "JY_AD_FIRE_P00_DET01_LED",
+        "JY_AD_FIRE_P00_DET02_Base",
+        "JY_AD_FIRE_P00_DET02_Cuerpo",
+        "JY_AD_FIRE_P00_DET02_Anillo",
+        "JY_AD_FIRE_P00_DET02_LED",
+        "JY_AD_FIRE_P01_DET01_Base",
+        "JY_AD_FIRE_P01_DET01_Cuerpo",
+        "JY_AD_FIRE_P01_DET01_Anillo",
+        "JY_AD_FIRE_P01_DET01_LED",
+        "JY_AD_FIRE_P01_DET02_Base",
+        "JY_AD_FIRE_P01_DET02_Cuerpo",
+        "JY_AD_FIRE_P01_DET02_Anillo",
+        "JY_AD_FIRE_P01_DET02_LED",
+        "JY_AD_FIRE_P02_DET01_Base",
+        "JY_AD_FIRE_P02_DET01_Cuerpo",
+        "JY_AD_FIRE_P02_DET01_Anillo",
+        "JY_AD_FIRE_P02_DET01_LED",
+        "JY_AD_FIRE_P02_DET02_Base",
+        "JY_AD_FIRE_P02_DET02_Cuerpo",
+        "JY_AD_FIRE_P02_DET02_Anillo",
+        "JY_AD_FIRE_P02_DET02_LED",
+        "JY_AD_FIRE_P03_DET01_Base",
+        "JY_AD_FIRE_P03_DET01_Cuerpo",
+        "JY_AD_FIRE_P03_DET01_Anillo",
+        "JY_AD_FIRE_P03_DET01_LED",
+        "JY_AD_FIRE_P03_DET02_Base",
+        "JY_AD_FIRE_P03_DET02_Cuerpo",
+        "JY_AD_FIRE_P03_DET02_Anillo",
+        "JY_AD_FIRE_P03_DET02_LED",
+        "JY_AD_FIRE_P00_Pulsador_Cuerpo",
+        "JY_AD_FIRE_P00_Pulsador_Frente",
+        "JY_AD_FIRE_P00_Pulsador_Marca",
+        "JY_AD_FIRE_P01_Pulsador_Cuerpo",
+        "JY_AD_FIRE_P01_Pulsador_Frente",
+        "JY_AD_FIRE_P01_Pulsador_Marca",
+        "JY_AD_FIRE_P02_Pulsador_Cuerpo",
+        "JY_AD_FIRE_P02_Pulsador_Frente",
+        "JY_AD_FIRE_P02_Pulsador_Marca",
+        "JY_AD_FIRE_P03_Pulsador_Cuerpo",
+        "JY_AD_FIRE_P03_Pulsador_Frente",
+        "JY_AD_FIRE_P03_Pulsador_Marca"
+      ],
+      "bounds": {
+        "min": [
+          -4.43,
+          1.49,
+          -5.69
+        ],
+        "max": [
+          4.43,
+          12.597,
+          -0.72
+        ],
+        "centro": [
+          0.0,
+          7.0435,
+          -3.205
+        ]
+      },
+      "camera_sugerida": {
+        "target": [
+          0.0,
+          7.0435,
+          -3.205
+        ],
+        "position": [
+          2.2,
+          7.9435,
+          8.795
+        ]
+      }
+    },
+    "SYS_NURSE_CALL": {
+      "nodo": "SYS_NURSE_CALL",
+      "mallas": [
+        "JY_AE_NURSE_P2_01_Pulsador",
+        "JY_AE_NURSE_P2_01_Boton",
+        "JY_AE_NURSE_P2_01_LED",
+        "JY_AE_NURSE_P2_01_Indicador_Caja",
+        "JY_AE_NURSE_P2_01_Indicador_Luz",
+        "JY_AE_NURSE_P2_02_Pulsador",
+        "JY_AE_NURSE_P2_02_Boton",
+        "JY_AE_NURSE_P2_02_LED",
+        "JY_AE_NURSE_P2_02_Indicador_Caja",
+        "JY_AE_NURSE_P2_02_Indicador_Luz",
+        "JY_AE_NURSE_P3_01_Pulsador",
+        "JY_AE_NURSE_P3_01_Boton",
+        "JY_AE_NURSE_P3_01_LED",
+        "JY_AE_NURSE_P3_01_Indicador_Caja",
+        "JY_AE_NURSE_P3_01_Indicador_Luz",
+        "JY_AE_NURSE_P3_02_Pulsador",
+        "JY_AE_NURSE_P3_02_Boton",
+        "JY_AE_NURSE_P3_02_LED",
+        "JY_AE_NURSE_P3_02_Indicador_Caja",
+        "JY_AE_NURSE_P3_02_Indicador_Luz",
+        "JY_AE_NURSE_Consola_Base",
+        "JY_AE_NURSE_Consola_Pantalla",
+        "JY_AE_NURSE_Consola_Tecla_01",
+        "JY_AE_NURSE_Consola_Tecla_02",
+        "JY_AE_NURSE_Consola_Tecla_03"
+      ],
+      "bounds": {
+        "min": [
+          -5.309,
+          7.555,
+          -5.705
+        ],
+        "max": [
+          5.309,
+          12.155,
+          1.97
+        ],
+        "centro": [
+          0.0,
+          9.855,
+          -1.8675
+        ]
+      },
+      "camera_sugerida": {
+        "target": [
+          0.0,
+          9.855,
+          -1.8675
+        ],
+        "position": [
+          2.2,
+          10.755,
+          10.1325
+        ]
+      }
+    },
+    "SYS_CLOCKS": {
+      "nodo": "SYS_CLOCKS",
+      "mallas": [
+        "JY_AE_CLOCK_P1_01_Marco",
+        "JY_AE_CLOCK_P1_01_Esfera",
+        "JY_AE_CLOCK_P1_01_Marca_00",
+        "JY_AE_CLOCK_P1_01_Marca_01",
+        "JY_AE_CLOCK_P1_01_Marca_02",
+        "JY_AE_CLOCK_P1_01_Marca_03",
+        "JY_AE_CLOCK_P1_01_Marca_04",
+        "JY_AE_CLOCK_P1_01_Marca_05",
+        "JY_AE_CLOCK_P1_01_Marca_06",
+        "JY_AE_CLOCK_P1_01_Marca_07",
+        "JY_AE_CLOCK_P1_01_Marca_08",
+        "JY_AE_CLOCK_P1_01_Marca_09",
+        "JY_AE_CLOCK_P1_01_Marca_10",
+        "JY_AE_CLOCK_P1_01_Marca_11",
+        "JY_AE_CLOCK_P1_01_Hora",
+        "JY_AE_CLOCK_P1_01_Minuto",
+        "JY_AE_CLOCK_P1_01_Eje",
+        "JY_AE_CLOCK_P2_01_Marco",
+        "JY_AE_CLOCK_P2_01_Esfera",
+        "JY_AE_CLOCK_P2_01_Marca_00",
+        "JY_AE_CLOCK_P2_01_Marca_01",
+        "JY_AE_CLOCK_P2_01_Marca_02",
+        "JY_AE_CLOCK_P2_01_Marca_03",
+        "JY_AE_CLOCK_P2_01_Marca_04",
+        "JY_AE_CLOCK_P2_01_Marca_05",
+        "JY_AE_CLOCK_P2_01_Marca_06",
+        "JY_AE_CLOCK_P2_01_Marca_07",
+        "JY_AE_CLOCK_P2_01_Marca_08",
+        "JY_AE_CLOCK_P2_01_Marca_09",
+        "JY_AE_CLOCK_P2_01_Marca_10",
+        "JY_AE_CLOCK_P2_01_Marca_11",
+        "JY_AE_CLOCK_P2_01_Hora",
+        "JY_AE_CLOCK_P2_01_Minuto",
+        "JY_AE_CLOCK_P2_01_Eje",
+        "JY_AE_CLOCK_P3_01_Marco",
+        "JY_AE_CLOCK_P3_01_Esfera",
+        "JY_AE_CLOCK_P3_01_Marca_00",
+        "JY_AE_CLOCK_P3_01_Marca_01",
+        "JY_AE_CLOCK_P3_01_Marca_02",
+        "JY_AE_CLOCK_P3_01_Marca_03",
+        "JY_AE_CLOCK_P3_01_Marca_04",
+        "JY_AE_CLOCK_P3_01_Marca_05",
+        "JY_AE_CLOCK_P3_01_Marca_06",
+        "JY_AE_CLOCK_P3_01_Marca_07",
+        "JY_AE_CLOCK_P3_01_Marca_08",
+        "JY_AE_CLOCK_P3_01_Marca_09",
+        "JY_AE_CLOCK_P3_01_Marca_10",
+        "JY_AE_CLOCK_P3_01_Marca_11",
+        "JY_AE_CLOCK_P3_01_Hora",
+        "JY_AE_CLOCK_P3_01_Minuto",
+        "JY_AE_CLOCK_P3_01_Eje",
+        "JY_AE_CLOCK_Master_Cuerpo",
+        "JY_AE_CLOCK_Master_Pantalla",
+        "JY_AE_CLOCK_Master_LED"
+      ],
+      "bounds": {
+        "min": [
+          -1.675,
+          2.24,
+          -5.7
+        ],
+        "max": [
+          2.85,
+          12.25,
+          -2.276
+        ],
+        "centro": [
+          0.5875,
+          7.245,
+          -3.988
+        ]
+      },
+      "camera_sugerida": {
+        "target": [
+          0.5875,
+          7.245,
+          -3.988
+        ],
+        "position": [
+          2.7875,
+          8.145,
+          8.012
+        ]
+      }
+    },
+    "SYS_MEDICAL_GAS": {
+      "nodo": "SYS_MEDICAL_GAS",
+      "mallas": [
+        "GAS_Cilindro_01",
+        "GAS_Cilindro_02",
+        "GAS_Cilindro_03",
+        "GAS_Cilindro_04",
+        "GAS_Plataforma",
+        "GAS_Valvula_01",
+        "GAS_Valvula_02",
+        "GAS_Valvula_03",
+        "GAS_Valvula_04",
+        "JY_AE_GAS_P2_01_Panel",
+        "JY_AE_GAS_P2_01_Toma_01",
+        "JY_AE_GAS_P2_01_Centro_01",
+        "JY_AE_GAS_P2_01_Toma_02",
+        "JY_AE_GAS_P2_01_Centro_02",
+        "JY_AE_GAS_P2_01_Toma_03",
+        "JY_AE_GAS_P2_01_Centro_03",
+        "JY_AE_GAS_P2_02_Panel",
+        "JY_AE_GAS_P2_02_Toma_01",
+        "JY_AE_GAS_P2_02_Centro_01",
+        "JY_AE_GAS_P2_02_Toma_02",
+        "JY_AE_GAS_P2_02_Centro_02",
+        "JY_AE_GAS_P2_02_Toma_03",
+        "JY_AE_GAS_P2_02_Centro_03",
+        "JY_AE_GAS_P3_01_Panel",
+        "JY_AE_GAS_P3_01_Toma_01",
+        "JY_AE_GAS_P3_01_Centro_01",
+        "JY_AE_GAS_P3_01_Toma_02",
+        "JY_AE_GAS_P3_01_Centro_02",
+        "JY_AE_GAS_P3_01_Toma_03",
+        "JY_AE_GAS_P3_01_Centro_03",
+        "JY_AE_GAS_P3_02_Panel",
+        "JY_AE_GAS_P3_02_Toma_01",
+        "JY_AE_GAS_P3_02_Centro_01",
+        "JY_AE_GAS_P3_02_Toma_02",
+        "JY_AE_GAS_P3_02_Centro_02",
+        "JY_AE_GAS_P3_02_Toma_03",
+        "JY_AE_GAS_P3_02_Centro_03",
+        "JY_AE_GAS_Colector",
+        "JY_AE_GAS_Ramal_01",
+        "JY_AE_GAS_Ramal_02",
+        "JY_AE_GAS_Ramal_03",
+        "JY_AE_GAS_Ramal_04",
+        "JY_06A_Gases_Panel",
+        "JY_06A_Gases_Aro_0",
+        "JY_06A_Gases_Toma_0",
+        "JY_06A_Gases_Aro_1",
+        "JY_06A_Gases_Toma_1",
+        "JY_06A_Gases_Aro_2",
+        "JY_06A_Gases_Toma_2"
+      ],
+      "bounds": {
+        "min": [
+          -6.08,
+          0.2,
+          -5.683
+        ],
+        "max": [
+          8.15,
+          10.9,
+          -1.075
+        ],
+        "centro": [
+          1.035,
+          5.55,
+          -3.379
+        ]
+      },
+      "camera_sugerida": {
+        "target": [
+          1.035,
+          5.55,
+          -3.379
+        ],
+        "position": [
+          3.235,
+          6.45,
+          8.621
+        ]
+      }
+    },
+    "SYS_HVAC": {
+      "nodo": "SYS_HVAC",
+      "mallas": [
+        "BMS_HVAC_01",
+        "BMS_HVAC_02",
+        "BMS_HVAC_Rejilla01",
+        "BMS_HVAC_Rejilla02",
+        "JY_AC_HVAC_01_Lama01",
+        "JY_AC_HVAC_01_Lama02",
+        "JY_AC_HVAC_01_Lama03",
+        "JY_AC_HVAC_01_Lama04",
+        "JY_AC_HVAC_01_Lama05",
+        "JY_AC_HVAC_01_Lama06",
+        "JY_AC_HVAC_01_Lama07",
+        "JY_AC_HVAC_01_Lama08",
+        "JY_AC_HVAC_01_Lama09",
+        "JY_AC_HVAC_02_Lama01",
+        "JY_AC_HVAC_02_Lama02",
+        "JY_AC_HVAC_02_Lama03",
+        "JY_AC_HVAC_02_Lama04",
+        "JY_AC_HVAC_02_Lama05",
+        "JY_AC_HVAC_02_Lama06",
+        "JY_AC_HVAC_02_Lama07",
+        "JY_AC_HVAC_02_Lama08",
+        "JY_AC_HVAC_02_Lama09",
+        "JY_05A_HVAC1_Zocalo",
+        "JY_05A_HVAC1_Lateral_0",
+        "JY_05A_HVAC1_Lateral_1",
+        "JY_05A_HVAC1_Lateral_2",
+        "JY_05A_HVAC1_Lateral_3",
+        "JY_05A_HVAC1_Lateral_4",
+        "JY_05A_HVAC1_Lateral_5",
+        "JY_05A_HVAC2_Zocalo",
+        "JY_05A_HVAC2_Lateral_0",
+        "JY_05A_HVAC2_Lateral_1",
+        "JY_05A_HVAC2_Lateral_2",
+        "JY_05A_HVAC2_Lateral_3",
+        "JY_05A_HVAC2_Lateral_4",
+        "JY_05A_HVAC2_Lateral_5"
+      ],
+      "bounds": {
+        "min": [
+          -5.335,
+          13.0,
+          -2.835
+        ],
+        "max": [
+          5.335,
+          14.2,
+          -1.165
+        ],
+        "centro": [
+          0.0,
+          13.6,
+          -2.0
+        ]
+      },
+      "camera_sugerida": {
+        "target": [
+          0.0,
+          13.6,
+          -2.0
+        ],
+        "position": [
+          2.2,
+          14.5,
+          10.0
+        ]
+      }
+    },
+    "SYS_BMS": {
+      "nodo": "SYS_BMS",
+      "mallas": [
+        "JY_AF_BMS_Montante_01",
+        "JY_AF_BMS_Montante_02",
+        "JY_AF_BMS_Montante_03",
+        "JY_AF_BMS_Montante_04",
+        "JY_AF_BMS_P01_Controlador",
+        "JY_AF_BMS_P01_Pantalla",
+        "JY_AF_BMS_P01_LED",
+        "JY_AF_BMS_P01_Ramal",
+        "JY_AF_BMS_P02_Controlador",
+        "JY_AF_BMS_P02_Pantalla",
+        "JY_AF_BMS_P02_LED",
+        "JY_AF_BMS_P02_Ramal",
+        "JY_AF_BMS_P03_Controlador",
+        "JY_AF_BMS_P03_Pantalla",
+        "JY_AF_BMS_P03_LED",
+        "JY_AF_BMS_P03_Ramal",
+        "JY_AF_BMS_Tablero_Ramal",
+        "JY_AF_BMS_HVAC_01_Ramal",
+        "JY_AF_BMS_HVAC_01_Caja",
+        "JY_AF_BMS_HVAC_02_Ramal",
+        "JY_AF_BMS_HVAC_02_Caja",
+        "JY_AF_BMS_Techo_Principal"
+      ],
+      "bounds": {
+        "min": [
+          -4.135,
+          2.4,
+          -5.67
+        ],
+        "max": [
+          7.85234,
+          13.42,
+          -2.735
+        ],
+        "centro": [
+          1.85867,
+          7.91,
+          -4.2025
+        ]
+      },
+      "camera_sugerida": {
+        "target": [
+          1.85867,
+          7.91,
+          -4.2025
+        ],
+        "position": [
+          4.05867,
+          8.81,
+          7.7975
+        ]
+      }
+    },
+    "SYS_AUDIO": {
+      "nodo": "SYS_AUDIO",
+      "mallas": [
+        "JY_AF_AUDIO_P00_01_Marco",
+        "JY_AF_AUDIO_P00_01_Rejilla",
+        "JY_AF_AUDIO_P00_01_Ranura_01",
+        "JY_AF_AUDIO_P00_01_Ranura_02",
+        "JY_AF_AUDIO_P00_01_Ranura_03",
+        "JY_AF_AUDIO_P00_01_Ranura_04",
+        "JY_AF_AUDIO_P00_01_Ranura_05",
+        "JY_AF_AUDIO_P00_02_Marco",
+        "JY_AF_AUDIO_P00_02_Rejilla",
+        "JY_AF_AUDIO_P00_02_Ranura_01",
+        "JY_AF_AUDIO_P00_02_Ranura_02",
+        "JY_AF_AUDIO_P00_02_Ranura_03",
+        "JY_AF_AUDIO_P00_02_Ranura_04",
+        "JY_AF_AUDIO_P00_02_Ranura_05",
+        "JY_AF_AUDIO_P01_01_Marco",
+        "JY_AF_AUDIO_P01_01_Rejilla",
+        "JY_AF_AUDIO_P01_01_Ranura_01",
+        "JY_AF_AUDIO_P01_01_Ranura_02",
+        "JY_AF_AUDIO_P01_01_Ranura_03",
+        "JY_AF_AUDIO_P01_01_Ranura_04",
+        "JY_AF_AUDIO_P01_01_Ranura_05",
+        "JY_AF_AUDIO_P01_02_Marco",
+        "JY_AF_AUDIO_P01_02_Rejilla",
+        "JY_AF_AUDIO_P01_02_Ranura_01",
+        "JY_AF_AUDIO_P01_02_Ranura_02",
+        "JY_AF_AUDIO_P01_02_Ranura_03",
+        "JY_AF_AUDIO_P01_02_Ranura_04",
+        "JY_AF_AUDIO_P01_02_Ranura_05",
+        "JY_AF_AUDIO_P02_01_Marco",
+        "JY_AF_AUDIO_P02_01_Rejilla",
+        "JY_AF_AUDIO_P02_01_Ranura_01",
+        "JY_AF_AUDIO_P02_01_Ranura_02",
+        "JY_AF_AUDIO_P02_01_Ranura_03",
+        "JY_AF_AUDIO_P02_01_Ranura_04",
+        "JY_AF_AUDIO_P02_01_Ranura_05",
+        "JY_AF_AUDIO_P02_02_Marco",
+        "JY_AF_AUDIO_P02_02_Rejilla",
+        "JY_AF_AUDIO_P02_02_Ranura_01",
+        "JY_AF_AUDIO_P02_02_Ranura_02",
+        "JY_AF_AUDIO_P02_02_Ranura_03",
+        "JY_AF_AUDIO_P02_02_Ranura_04",
+        "JY_AF_AUDIO_P02_02_Ranura_05",
+        "JY_AF_AUDIO_P03_01_Marco",
+        "JY_AF_AUDIO_P03_01_Rejilla",
+        "JY_AF_AUDIO_P03_01_Ranura_01",
+        "JY_AF_AUDIO_P03_01_Ranura_02",
+        "JY_AF_AUDIO_P03_01_Ranura_03",
+        "JY_AF_AUDIO_P03_01_Ranura_04",
+        "JY_AF_AUDIO_P03_01_Ranura_05",
+        "JY_AF_AUDIO_P03_02_Marco",
+        "JY_AF_AUDIO_P03_02_Rejilla",
+        "JY_AF_AUDIO_P03_02_Ranura_01",
+        "JY_AF_AUDIO_P03_02_Ranura_02",
+        "JY_AF_AUDIO_P03_02_Ranura_03",
+        "JY_AF_AUDIO_P03_02_Ranura_04",
+        "JY_AF_AUDIO_P03_02_Ranura_05"
+      ],
+      "bounds": {
+        "min": [
+          -2.165,
+          2.921,
+          0.735
+        ],
+        "max": [
+          6.265,
+          12.597,
+          1.065
+        ],
+        "centro": [
+          2.05,
+          7.759,
+          0.9
+        ]
+      },
+      "camera_sugerida": {
+        "target": [
+          2.05,
+          7.759,
+          0.9
+        ],
+        "position": [
+          4.25,
+          8.659,
+          12.9
+        ]
+      }
+    },
+    "SYS_CATV": {
+      "nodo": "SYS_CATV",
+      "mallas": [
+        "JY_05A_P2_Hab01_TV_Cuerpo",
+        "JY_05A_P2_Hab01_TV_Pantalla",
+        "JY_05A_P2_Hab01_TV_LED",
+        "JY_05A_P2_Hab02_TV_Cuerpo",
+        "JY_05A_P2_Hab02_TV_Pantalla",
+        "JY_05A_P2_Hab02_TV_LED",
+        "JY_05A_P3_Hab01_TV_Cuerpo",
+        "JY_05A_P3_Hab01_TV_Pantalla",
+        "JY_05A_P3_Hab01_TV_LED",
+        "JY_05A_P3_Hab02_TV_Cuerpo",
+        "JY_05A_P3_Hab02_TV_Pantalla",
+        "JY_05A_P3_Hab02_TV_LED"
+      ],
+      "bounds": {
+        "min": [
+          -8.7,
+          8.255,
+          -1.575
+        ],
+        "max": [
+          3.7575,
+          12.005,
+          -0.625
+        ],
+        "centro": [
+          -2.47125,
+          10.13,
+          -1.1
+        ]
+      },
+      "camera_sugerida": {
+        "target": [
+          -2.47125,
+          10.13,
+          -1.1
+        ],
+        "position": [
+          -0.27125,
+          11.03,
+          10.9
+        ]
+      }
+    },
+    "ROOM_P02_OR": {
+      "nodo": "ROOM_P02_OR",
+      "mallas": [
+        "JY_06A_Mesa_Base",
+        "JY_06A_Mesa_Columna",
+        "JY_06A_Mesa_Mecanismo",
+        "JY_06A_Mesa_Piernas",
+        "JY_06A_Mesa_Tronco",
+        "JY_06A_Mesa_Cabeza",
+        "JY_06A_Mesa_Riel_-1",
+        "JY_06A_Mesa_ApoyoBrazo_-1",
+        "JY_06A_Mesa_Riel_1",
+        "JY_06A_Mesa_ApoyoBrazo_1",
+        "JY_06A_Anestesia_Base",
+        "JY_06A_Anestesia_Carro",
+        "JY_06A_Anestesia_Cajon",
+        "JY_06A_Anestesia_Tirador",
+        "JY_06A_Anestesia_Bandeja",
+        "JY_06A_Anestesia_Soporte",
+        "JY_06A_Anestesia_Monitor",
+        "JY_06A_Anestesia_Pantalla",
+        "JY_06A_Anestesia_ECG_0",
+        "JY_06A_Anestesia_ECG_1",
+        "JY_06A_Anestesia_ECG_2",
+        "JY_06A_Anestesia_ECG_3",
+        "JY_06A_Anestesia_ECG_4",
+        "JY_06A_Anestesia_ECG_5",
+        "JY_06A_Anestesia_Boton_0",
+        "JY_06A_Anestesia_Boton_1",
+        "JY_06A_Anestesia_Boton_2",
+        "JY_06A_Instrumental_Bandeja_0",
+        "JY_06A_Instrumental_Bandeja_1",
+        "JY_06A_Instrumental_Pata_0",
+        "JY_06A_Instrumental_Rueda_0",
+        "JY_06A_Instrumental_Pata_1",
+        "JY_06A_Instrumental_Rueda_1",
+        "JY_06A_Instrumental_Pata_2",
+        "JY_06A_Instrumental_Rueda_2",
+        "JY_06A_Instrumental_Pata_3",
+        "JY_06A_Instrumental_Rueda_3",
+        "JY_06A_Instrumental_BandejaClinica",
+        "JY_06A_Instrumental_Pieza_0",
+        "JY_06A_Instrumental_Pieza_1",
+        "JY_06A_Instrumental_Pieza_2",
+        "JY_06A_Lampara_Anclaje",
+        "JY_06A_Lampara_Montante",
+        "JY_06A_Lampara_Brazo_1",
+        "JY_06A_Lampara_Bajada_1",
+        "JY_06A_Lampara_Cabezal_1",
+        "JY_06A_Lampara_Difusor_1",
+        "JY_06A_Lampara_1_LED_0",
+        "JY_06A_Lampara_1_LED_1",
+        "JY_06A_Lampara_1_LED_2",
+        "JY_06A_Lampara_1_LED_3",
+        "JY_06A_Lampara_1_LED_4",
+        "JY_06A_Lampara_Asa_1",
+        "JY_06A_Lampara_Brazo_2",
+        "JY_06A_Lampara_Bajada_2",
+        "JY_06A_Lampara_Cabezal_2",
+        "JY_06A_Lampara_Difusor_2",
+        "JY_06A_Lampara_2_LED_0",
+        "JY_06A_Lampara_2_LED_1",
+        "JY_06A_Lampara_2_LED_2",
+        "JY_06A_Lampara_2_LED_3",
+        "JY_06A_Lampara_2_LED_4",
+        "JY_06A_Lampara_Asa_2",
+        "JY_06A_Cartel",
+        "JY_06A_Cartel_Texto"
+      ],
+      "bounds": {
+        "min": [
+          -1.89,
+          6.6,
+          -5.6575
+        ],
+        "max": [
+          0.95,
+          9.388,
+          -0.56
+        ],
+        "centro": [
+          -0.47,
+          7.994,
+          -3.10875
+        ]
+      },
+      "camera_sugerida": {
+        "target": [
+          -0.47,
+          7.994,
+          -3.10875
+        ],
+        "position": [
+          1.73,
+          8.894,
+          8.89125
+        ]
+      }
+    },
+    "ROOM_P01_MONITORING": {
+      "nodo": "ROOM_P01_MONITORING",
+      "mallas": [
+        "JY_06B_Escritorio_Tapa",
+        "JY_06B_Escritorio_Frente",
+        "JY_06B_Escritorio_Lateral_0",
+        "JY_06B_Escritorio_Lateral_1",
+        "JY_06B_Escritorio_Banda",
+        "JY_06B_Teclado",
+        "JY_06B_Teclado_Fila_0",
+        "JY_06B_Teclado_Fila_1",
+        "JY_06B_Teclado_Fila_2",
+        "JY_06B_Raton",
+        "JY_06B_NVR_Estante",
+        "JY_06B_Silla_Columna",
+        "JY_06B_Silla_Asiento",
+        "JY_06B_Silla_Respaldo",
+        "JY_06B_Silla_Radio_0",
+        "JY_06B_Silla_Rueda_0",
+        "JY_06B_Silla_Radio_1",
+        "JY_06B_Silla_Rueda_1",
+        "JY_06B_Silla_Radio_2",
+        "JY_06B_Silla_Rueda_2",
+        "JY_06B_Silla_Radio_3",
+        "JY_06B_Silla_Rueda_3",
+        "JY_06B_Silla_Radio_4",
+        "JY_06B_Silla_Rueda_4",
+        "JY_06B_Cartel",
+        "JY_06B_Cartel_Texto"
+      ],
+      "bounds": {
+        "min": [
+          -7.3969,
+          3.4,
+          -5.6625
+        ],
+        "max": [
+          -3.79,
+          5.96,
+          -1.26626
+        ],
+        "centro": [
+          -5.59345,
+          4.68,
+          -3.46438
+        ]
+      },
+      "camera_sugerida": {
+        "target": [
+          -5.59345,
+          4.68,
+          -3.46438
+        ],
+        "position": [
+          -3.39345,
+          5.58,
+          8.53562
+        ]
+      }
+    }
+  },
+  "rutas": [
+    {
+      "nodo": "JY_AF_BMS_Montante_01",
+      "sistema": "SYS_BMS",
+      "grupo": "BMS_RISER",
+      "orden": 11,
+      "radio": 0.034,
+      "puntos": [
+        [
+          7.82,
+          2.84,
+          -5.61
+        ],
+        [
+          7.82,
+          6.04,
+          -5.61
+        ]
+      ],
+      "espacio": "world_gltf"
+    },
+    {
+      "nodo": "JY_AF_BMS_Montante_02",
+      "sistema": "SYS_BMS",
+      "grupo": "BMS_RISER",
+      "orden": 12,
+      "radio": 0.034,
+      "puntos": [
+        [
+          7.82,
+          6.04,
+          -5.61
+        ],
+        [
+          7.82,
+          9.24,
+          -5.61
+        ]
+      ],
+      "espacio": "world_gltf"
+    },
+    {
+      "nodo": "JY_AF_BMS_Montante_03",
+      "sistema": "SYS_BMS",
+      "grupo": "BMS_RISER",
+      "orden": 13,
+      "radio": 0.034,
+      "puntos": [
+        [
+          7.82,
+          9.24,
+          -5.61
+        ],
+        [
+          7.82,
+          12.44,
+          -5.61
+        ]
+      ],
+      "espacio": "world_gltf"
+    },
+    {
+      "nodo": "JY_AF_BMS_Montante_04",
+      "sistema": "SYS_BMS",
+      "grupo": "BMS_RISER",
+      "orden": 14,
+      "radio": 0.034,
+      "puntos": [
+        [
+          7.82,
+          12.44,
+          -5.61
+        ],
+        [
+          7.82,
+          13.16,
+          -5.61
+        ]
+      ],
+      "espacio": "world_gltf"
+    },
+    {
+      "nodo": "JY_AF_BMS_Tablero_Ramal",
+      "sistema": "SYS_BMS",
+      "grupo": "BMS_P00",
+      "orden": 20,
+      "radio": 0.028,
+      "puntos": [
+        [
+          7.82,
+          2.84,
+          -5.61
+        ],
+        [
+          4.23,
+          2.84,
+          -5.61
+        ],
+        [
+          4.1832,
+          2.84,
+          -5.6048
+        ],
+        [
+          4.1468,
+          2.84,
+          -5.5892
+        ],
+        [
+          4.1208,
+          2.84,
+          -5.5632
+        ],
+        [
+          4.1052,
+          2.84,
+          -5.5268
+        ],
+        [
+          4.1,
+          2.84,
+          -5.48
+        ],
+        [
+          4.1,
+          2.84,
+          -3.43
+        ],
+        [
+          4.1,
+          2.8348,
+          -3.3832
+        ],
+        [
+          4.1,
+          2.8192,
+          -3.3468
+        ],
+        [
+          4.1,
+          2.7932,
+          -3.3208
+        ],
+        [
+          4.1,
+          2.7568,
+          -3.3052
+        ],
+        [
+          4.1,
+          2.71,
+          -3.3
+        ],
+        [
+          4.1,
+          2.4,
+          -3.3
+        ]
+      ],
+      "espacio": "world_gltf"
+    },
+    {
+      "nodo": "JY_AF_BMS_P01_Ramal",
+      "sistema": "SYS_BMS",
+      "grupo": "BMS_P01",
+      "orden": 21,
+      "radio": 0.022,
+      "puntos": [
+        [
+          7.82,
+          6.04,
+          -5.61
+        ],
+        [
+          2.24,
+          6.04,
+          -5.61
+        ],
+        [
+          2.1968,
+          6.0352,
+          -5.61
+        ],
+        [
+          2.1632,
+          6.0208,
+          -5.61
+        ],
+        [
+          2.1392,
+          5.9968,
+          -5.61
+        ],
+        [
+          2.1248,
+          5.9632,
+          -5.61
+        ],
+        [
+          2.12,
+          5.92,
+          -5.61
+        ],
+        [
+          2.12,
+          5.025,
+          -5.61
+        ]
+      ],
+      "espacio": "world_gltf"
+    },
+    {
+      "nodo": "JY_AF_BMS_P02_Ramal",
+      "sistema": "SYS_BMS",
+      "grupo": "BMS_P02",
+      "orden": 22,
+      "radio": 0.022,
+      "puntos": [
+        [
+          7.82,
+          9.24,
+          -5.61
+        ],
+        [
+          2.24,
+          9.24,
+          -5.61
+        ],
+        [
+          2.1968,
+          9.2352,
+          -5.61
+        ],
+        [
+          2.1632,
+          9.2208,
+          -5.61
+        ],
+        [
+          2.1392,
+          9.1968,
+          -5.61
+        ],
+        [
+          2.1248,
+          9.1632,
+          -5.61
+        ],
+        [
+          2.12,
+          9.12,
+          -5.61
+        ],
+        [
+          2.12,
+          8.225,
+          -5.61
+        ]
+      ],
+      "espacio": "world_gltf"
+    },
+    {
+      "nodo": "JY_AF_BMS_P03_Ramal",
+      "sistema": "SYS_BMS",
+      "grupo": "BMS_P03",
+      "orden": 23,
+      "radio": 0.022,
+      "puntos": [
+        [
+          7.82,
+          12.44,
+          -5.61
+        ],
+        [
+          2.24,
+          12.44,
+          -5.61
+        ],
+        [
+          2.1968,
+          12.4352,
+          -5.61
+        ],
+        [
+          2.1632,
+          12.4208,
+          -5.61
+        ],
+        [
+          2.1392,
+          12.3968,
+          -5.61
+        ],
+        [
+          2.1248,
+          12.3632,
+          -5.61
+        ],
+        [
+          2.12,
+          12.32,
+          -5.61
+        ],
+        [
+          2.12,
+          11.425,
+          -5.61
+        ]
+      ],
+      "espacio": "world_gltf"
+    },
+    {
+      "nodo": "JY_AF_BMS_Techo_Principal",
+      "sistema": "SYS_BMS",
+      "grupo": "BMS_ROOF",
+      "orden": 30,
+      "radio": 0.038,
+      "puntos": [
+        [
+          7.82,
+          13.16,
+          -5.61
+        ],
+        [
+          -4.0,
+          13.16,
+          -5.61
+        ]
+      ],
+      "espacio": "world_gltf"
+    },
+    {
+      "nodo": "JY_AF_BMS_HVAC_01_Ramal",
+      "sistema": "SYS_BMS",
+      "grupo": "BMS_ROOF",
+      "orden": 32,
+      "radio": 0.032,
+      "puntos": [
+        [
+          -4.0,
+          13.16,
+          -5.61
+        ],
+        [
+          -4.0,
+          13.16,
+          -2.738
+        ]
+      ],
+      "espacio": "world_gltf"
+    },
+    {
+      "nodo": "JY_AF_BMS_HVAC_02_Ramal",
+      "sistema": "SYS_BMS",
+      "grupo": "BMS_ROOF",
+      "orden": 33,
+      "radio": 0.032,
+      "puntos": [
+        [
+          4.0,
+          13.16,
+          -5.61
+        ],
+        [
+          4.0,
+          13.16,
+          -2.738
+        ]
+      ],
+      "espacio": "world_gltf"
+    },
+    {
+      "nodo": "JY_AG_NET_P00_Rack_01",
+      "sistema": "SYS_NETWORK",
+      "grupo": "NET_P00",
+      "orden": 11,
+      "radio": 0.036,
+      "puntos": [
+        [
+          -4.5,
+          2.35,
+          -1.5
+        ],
+        [
+          -4.5,
+          2.61,
+          -1.5
+        ],
+        [
+          -4.5,
+          2.6568,
+          -1.4948
+        ],
+        [
+          -4.5,
+          2.6932,
+          -1.4792
+        ],
+        [
+          -4.5,
+          2.7192,
+          -1.4532
+        ],
+        [
+          -4.5,
+          2.7348,
+          -1.4168
+        ],
+        [
+          -4.5,
+          2.74,
+          -1.37
+        ],
+        [
+          -4.5,
+          2.74,
+          4.0
+        ]
+      ],
+      "espacio": "world_gltf"
+    },
+    {
+      "nodo": "JY_AG_NET_P00_Rack_02",
+      "sistema": "SYS_NETWORK",
+      "grupo": "NET_P00",
+      "orden": 12,
+      "radio": 0.036,
+      "puntos": [
+        [
+          -3.1,
+          2.35,
+          -1.5
+        ],
+        [
+          -3.1,
+          2.61,
+          -1.5
+        ],
+        [
+          -3.1,
+          2.6568,
+          -1.4948
+        ],
+        [
+          -3.1,
+          2.6932,
+          -1.4792
+        ],
+        [
+          -3.1,
+          2.7192,
+          -1.4532
+        ],
+        [
+          -3.1,
+          2.7348,
+          -1.4168
+        ],
+        [
+          -3.1,
+          2.74,
+          -1.37
+        ],
+        [
+          -3.1,
+          2.74,
+          4.0
+        ]
+      ],
+      "espacio": "world_gltf"
+    },
+    {
+      "nodo": "JY_AG_NET_P00_Rack_03",
+      "sistema": "SYS_NETWORK",
+      "grupo": "NET_P00",
+      "orden": 13,
+      "radio": 0.036,
+      "puntos": [
+        [
+          -1.7,
+          2.35,
+          -1.5
+        ],
+        [
+          -1.7,
+          2.61,
+          -1.5
+        ],
+        [
+          -1.7,
+          2.6568,
+          -1.4948
+        ],
+        [
+          -1.7,
+          2.6932,
+          -1.4792
+        ],
+        [
+          -1.7,
+          2.7192,
+          -1.4532
+        ],
+        [
+          -1.7,
+          2.7348,
+          -1.4168
+        ],
+        [
+          -1.7,
+          2.74,
+          -1.37
+        ],
+        [
+          -1.7,
+          2.74,
+          4.0
+        ]
+      ],
+      "espacio": "world_gltf"
+    },
+    {
+      "nodo": "JY_AG_NET_P00_Principal_01",
+      "sistema": "SYS_NETWORK",
+      "grupo": "NET_P00",
+      "orden": 16,
+      "radio": 0.047,
+      "puntos": [
+        [
+          -5.6,
+          2.74,
+          4.0
+        ],
+        [
+          -1.2,
+          2.74,
+          4.0
+        ]
+      ],
+      "espacio": "world_gltf"
+    },
+    {
+      "nodo": "JY_AG_NET_P00_Principal_02",
+      "sistema": "SYS_NETWORK",
+      "grupo": "NET_P00",
+      "orden": 17,
+      "radio": 0.047,
+      "puntos": [
+        [
+          -1.2,
+          2.74,
+          4.0
+        ],
+        [
+          6.5,
+          2.74,
+          4.0
+        ]
+      ],
+      "espacio": "world_gltf"
+    },
+    {
+      "nodo": "JY_AG_NET_P00_CCTV_01",
+      "sistema": "SYS_NETWORK",
+      "grupo": "NET_P00",
+      "orden": 21,
+      "radio": 0.024,
+      "puntos": [
+        [
+          -3.1,
+          2.74,
+          4.0
+        ],
+        [
+          -3.1,
+          2.74,
+          2.58718
+        ],
+        [
+          -3.1,
+          2.74309,
+          2.55939
+        ],
+        [
+          -3.1,
+          2.75235,
+          2.53778
+        ],
+        [
+          -3.1,
+          2.76778,
+          2.52235
+        ],
+        [
+          -3.1,
+          2.78939,
+          2.51309
+        ],
+        [
+          -3.1,
+          2.81718,
+          2.51
+        ],
+        [
+          -3.1,
+          2.901,
+          2.51
+        ],
+        [
+          -3.1,
+          2.92242,
+          2.50762
+        ],
+        [
+          -3.1,
+          2.93908,
+          2.50048
+        ],
+        [
+          -3.1,
+          2.95098,
+          2.48858
+        ],
+        [
+          -3.1,
+          2.95812,
+          2.47192
+        ],
+        [
+          -3.1,
+          2.9605,
+          2.4505
+        ],
+        [
+          -3.1,
+          2.9605,
+          2.34
+        ]
+      ],
+      "espacio": "world_gltf"
+    },
+    {
+      "nodo": "JY_AG_NET_Montante_01",
+      "sistema": "SYS_NETWORK",
+      "grupo": "NET_BACKBONE",
+      "orden": 30,
+      "radio": 0.068,
+      "puntos": [
+        [
+          -1.2,
+          2.74,
+          4.0
+        ],
+        [
+          -1.2,
+          5.94,
+          4.0
+        ]
+      ],
+      "espacio": "world_gltf"
+    },
+    {
+      "nodo": "JY_AG_NET_P01_Principal_01",
+      "sistema": "SYS_NETWORK",
+      "grupo": "NET_P01",
+      "orden": 41,
+      "radio": 0.047,
+      "puntos": [
+        [
+          -1.2,
+          5.94,
+          4.0
+        ],
+        [
+          -5.6,
+          5.94,
+          4.0
+        ]
+      ],
+      "espacio": "world_gltf"
+    },
+    {
+      "nodo": "JY_AG_NET_P01_Principal_02",
+      "sistema": "SYS_NETWORK",
+      "grupo": "NET_P01",
+      "orden": 42,
+      "radio": 0.047,
+      "puntos": [
+        [
+          -1.2,
+          5.94,
+          4.0
+        ],
+        [
+          6.5,
+          5.94,
+          4.0
+        ]
+      ],
+      "espacio": "world_gltf"
+    },
+    {
+      "nodo": "JY_AG_NET_P01_CCTV_01",
+      "sistema": "SYS_NETWORK",
+      "grupo": "NET_P01",
+      "orden": 46,
+      "radio": 0.024,
+      "puntos": [
+        [
+          4.8,
+          5.94,
+          4.0
+        ],
+        [
+          4.8,
+          5.94,
+          2.38718
+        ],
+        [
+          4.8,
+          5.94309,
+          2.35939
+        ],
+        [
+          4.8,
+          5.95235,
+          2.33778
+        ],
+        [
+          4.8,
+          5.96778,
+          2.32235
+        ],
+        [
+          4.8,
+          5.98939,
+          2.31309
+        ],
+        [
+          4.8,
+          6.01718,
+          2.31
+        ],
+        [
+          4.8,
+          6.101,
+          2.31
+        ],
+        [
+          4.8,
+          6.12242,
+          2.30762
+        ],
+        [
+          4.8,
+          6.13908,
+          2.30048
+        ],
+        [
+          4.8,
+          6.15098,
+          2.28858
+        ],
+        [
+          4.8,
+          6.15812,
+          2.27192
+        ],
+        [
+          4.8,
+          6.1605,
+          2.2505
+        ],
+        [
+          4.8,
+          6.1605,
+          2.14
+        ]
+      ],
+      "espacio": "world_gltf"
+    },
+    {
+      "nodo": "JY_AG_NET_P01_CCTV_02",
+      "sistema": "SYS_NETWORK",
+      "grupo": "NET_P01",
+      "orden": 47,
+      "radio": 0.024,
+      "puntos": [
+        [
+          -4.8,
+          5.94,
+          4.0
+        ],
+        [
+          -4.8,
+          5.94,
+          2.08718
+        ],
+        [
+          -4.8,
+          5.94309,
+          2.05939
+        ],
+        [
+          -4.8,
+          5.95235,
+          2.03778
+        ],
+        [
+          -4.8,
+          5.96778,
+          2.02235
+        ],
+        [
+          -4.8,
+          5.98939,
+          2.01309
+        ],
+        [
+          -4.8,
+          6.01718,
+          2.01
+        ],
+        [
+          -4.8,
+          6.101,
+          2.01
+        ],
+        [
+          -4.8,
+          6.12242,
+          2.00762
+        ],
+        [
+          -4.8,
+          6.13908,
+          2.00048
+        ],
+        [
+          -4.8,
+          6.15098,
+          1.98858
+        ],
+        [
+          -4.8,
+          6.15812,
+          1.97192
+        ],
+        [
+          -4.8,
+          6.1605,
+          1.9505
+        ],
+        [
+          -4.8,
+          6.1605,
+          1.84
+        ]
+      ],
+      "espacio": "world_gltf"
+    },
+    {
+      "nodo": "JY_AG_NET_Montante_02",
+      "sistema": "SYS_NETWORK",
+      "grupo": "NET_BACKBONE",
+      "orden": 50,
+      "radio": 0.068,
+      "puntos": [
+        [
+          -1.2,
+          5.94,
+          4.0
+        ],
+        [
+          -1.2,
+          9.14,
+          4.0
+        ]
+      ],
+      "espacio": "world_gltf"
+    },
+    {
+      "nodo": "JY_AG_NET_P02_Principal_01",
+      "sistema": "SYS_NETWORK",
+      "grupo": "NET_P02",
+      "orden": 61,
+      "radio": 0.047,
+      "puntos": [
+        [
+          -1.2,
+          9.14,
+          4.0
+        ],
+        [
+          -5.6,
+          9.14,
+          4.0
+        ]
+      ],
+      "espacio": "world_gltf"
+    },
+    {
+      "nodo": "JY_AG_NET_P02_Principal_02",
+      "sistema": "SYS_NETWORK",
+      "grupo": "NET_P02",
+      "orden": 62,
+      "radio": 0.047,
+      "puntos": [
+        [
+          -1.2,
+          9.14,
+          4.0
+        ],
+        [
+          6.5,
+          9.14,
+          4.0
+        ]
+      ],
+      "espacio": "world_gltf"
+    },
+    {
+      "nodo": "JY_AG_NET_P02_CCTV_01",
+      "sistema": "SYS_NETWORK",
+      "grupo": "NET_P02",
+      "orden": 66,
+      "radio": 0.024,
+      "puntos": [
+        [
+          0.9,
+          9.14,
+          4.0
+        ],
+        [
+          0.9,
+          9.14,
+          2.98717
+        ],
+        [
+          0.9,
+          9.14309,
+          2.95939
+        ],
+        [
+          0.9,
+          9.15235,
+          2.93778
+        ],
+        [
+          0.9,
+          9.16778,
+          2.92235
+        ],
+        [
+          0.9,
+          9.18939,
+          2.91309
+        ],
+        [
+          0.9,
+          9.21718,
+          2.91
+        ],
+        [
+          0.9,
+          9.301,
+          2.91
+        ],
+        [
+          0.9,
+          9.32242,
+          2.90762
+        ],
+        [
+          0.9,
+          9.33908,
+          2.90048
+        ],
+        [
+          0.9,
+          9.35098,
+          2.88858
+        ],
+        [
+          0.9,
+          9.35812,
+          2.87192
+        ],
+        [
+          0.9,
+          9.3605,
+          2.8505
+        ],
+        [
+          0.9,
+          9.3605,
+          2.74
+        ]
+      ],
+      "espacio": "world_gltf"
+    },
+    {
+      "nodo": "JY_AG_NET_P02_TomaRuta",
+      "sistema": "SYS_NETWORK",
+      "grupo": "NET_P02",
+      "orden": 69,
+      "radio": 0.023,
+      "puntos": [
+        [
+          1.0,
+          9.14,
+          4.0
+        ],
+        [
+          1.0,
+          9.14,
+          -5.515
+        ],
+        [
+          1.0,
+          9.1352,
+          -5.5582
+        ],
+        [
+          1.0,
+          9.1208,
+          -5.5918
+        ],
+        [
+          1.0,
+          9.0968,
+          -5.6158
+        ],
+        [
+          1.0,
+          9.0632,
+          -5.6302
+        ],
+        [
+          1.0,
+          9.02,
+          -5.635
+        ],
+        [
+          1.0,
+          7.08,
+          -5.635
+        ]
+      ],
+      "espacio": "world_gltf"
+    },
+    {
+      "nodo": "JY_AG_NET_Montante_03",
+      "sistema": "SYS_NETWORK",
+      "grupo": "NET_BACKBONE",
+      "orden": 70,
+      "radio": 0.068,
+      "puntos": [
+        [
+          -1.2,
+          9.14,
+          4.0
+        ],
+        [
+          -1.2,
+          12.34,
+          4.0
+        ]
+      ],
+      "espacio": "world_gltf"
+    },
+    {
+      "nodo": "JY_AG_NET_P03_Principal_01",
+      "sistema": "SYS_NETWORK",
+      "grupo": "NET_P03",
+      "orden": 81,
+      "radio": 0.047,
+      "puntos": [
+        [
+          -1.2,
+          12.34,
+          4.0
+        ],
+        [
+          -5.6,
+          12.34,
+          4.0
+        ]
+      ],
+      "espacio": "world_gltf"
+    },
+    {
+      "nodo": "JY_AG_NET_P03_Principal_02",
+      "sistema": "SYS_NETWORK",
+      "grupo": "NET_P03",
+      "orden": 82,
+      "radio": 0.047,
+      "puntos": [
+        [
+          -1.2,
+          12.34,
+          4.0
+        ],
+        [
+          6.5,
+          12.34,
+          4.0
+        ]
+      ],
+      "espacio": "world_gltf"
+    },
+    {
+      "nodo": "JY_AG_NET_P03_CCTV_01",
+      "sistema": "SYS_NETWORK",
+      "grupo": "NET_P03",
+      "orden": 86,
+      "radio": 0.024,
+      "puntos": [
+        [
+          4.8,
+          12.34,
+          4.0
+        ],
+        [
+          4.8,
+          12.34,
+          2.38718
+        ],
+        [
+          4.8,
+          12.34309,
+          2.35939
+        ],
+        [
+          4.8,
+          12.35235,
+          2.33778
+        ],
+        [
+          4.8,
+          12.36778,
+          2.32235
+        ],
+        [
+          4.8,
+          12.38939,
+          2.31309
+        ],
+        [
+          4.8,
+          12.41718,
+          2.31
+        ],
+        [
+          4.8,
+          12.501,
+          2.31
+        ],
+        [
+          4.8,
+          12.52242,
+          2.30762
+        ],
+        [
+          4.8,
+          12.53908,
+          2.30048
+        ],
+        [
+          4.8,
+          12.55098,
+          2.28858
+        ],
+        [
+          4.8,
+          12.55812,
+          2.27192
+        ],
+        [
+          4.8,
+          12.5605,
+          2.2505
+        ],
+        [
+          4.8,
+          12.5605,
+          2.14
+        ]
+      ],
+      "espacio": "world_gltf"
+    },
+    {
+      "nodo": "JY_AG_NET_P03_TomaRuta",
+      "sistema": "SYS_NETWORK",
+      "grupo": "NET_P03",
+      "orden": 89,
+      "radio": 0.023,
+      "puntos": [
+        [
+          1.0,
+          12.34,
+          4.0
+        ],
+        [
+          1.0,
+          12.34,
+          -5.515
+        ],
+        [
+          1.0,
+          12.3352,
+          -5.5582
+        ],
+        [
+          1.0,
+          12.3208,
+          -5.5918
+        ],
+        [
+          1.0,
+          12.2968,
+          -5.6158
+        ],
+        [
+          1.0,
+          12.2632,
+          -5.6302
+        ],
+        [
+          1.0,
+          12.22,
+          -5.635
+        ],
+        [
+          1.0,
+          10.28,
+          -5.635
+        ]
+      ],
+      "espacio": "world_gltf"
+    }
+  ],
+  "etapas": [
+    {
+      "id": "edificio",
+      "titulo": "El edificio",
+      "progreso_inicio": 0.0,
+      "progreso_fin": 0.07692,
+      "activar": [],
+      "visibles_acumulados": [],
+      "camera_sugerida": {
+        "position": [
+          5.2,
+          9.9,
+          42.0
+        ],
+        "target": [
+          -1.1,
+          6.65,
+          0.0
+        ],
+        "tipo": "orthographic",
+        "ortho_scale_blender": 26.0
+      }
+    },
+    {
+      "id": "centro_datos",
+      "titulo": "Centro de datos y energia",
+      "progreso_inicio": 0.07692,
+      "progreso_fin": 0.15385,
+      "activar": [
+        "SYS_DATACENTER",
+        "SYS_POWER"
+      ],
+      "visibles_acumulados": [
+        "SYS_DATACENTER",
+        "SYS_POWER"
+      ],
+      "camera_sugerida": {
+        "target": [
+          -0.1,
+          1.275,
+          -2.20811
+        ],
+        "position": [
+          2.1,
+          2.075,
+          13.79189
+        ]
+      }
+    },
+    {
+      "id": "conectividad",
+      "titulo": "Fibra optica y cableado estructurado",
+      "progreso_inicio": 0.15385,
+      "progreso_fin": 0.23077,
+      "activar": [
+        "SYS_NETWORK"
+      ],
+      "visibles_acumulados": [
+        "SYS_DATACENTER",
+        "SYS_POWER",
+        "SYS_NETWORK"
+      ],
+      "camera_sugerida": {
+        "target": [
+          0.45,
+          7.475,
+          -0.755
+        ],
+        "position": [
+          2.65,
+          8.275,
+          15.245
+        ]
+      }
+    },
+    {
+      "id": "cctv",
+      "titulo": "Videovigilancia",
+      "progreso_inicio": 0.23077,
+      "progreso_fin": 0.30769,
+      "activar": [
+        "SYS_CCTV"
+      ],
+      "visibles_acumulados": [
+        "SYS_DATACENTER",
+        "SYS_POWER",
+        "SYS_NETWORK",
+        "SYS_CCTV"
+      ],
+      "camera_sugerida": {
+        "target": [
+          -1.15095,
+          7.68288,
+          -0.09709
+        ],
+        "position": [
+          1.04905,
+          8.48288,
+          15.90291
+        ]
+      }
+    },
+    {
+      "id": "accesos",
+      "titulo": "Control de accesos",
+      "progreso_inicio": 0.30769,
+      "progreso_fin": 0.38462,
+      "activar": [
+        "SYS_ACCESS"
+      ],
+      "visibles_acumulados": [
+        "SYS_DATACENTER",
+        "SYS_POWER",
+        "SYS_NETWORK",
+        "SYS_CCTV",
+        "SYS_ACCESS"
+      ],
+      "camera_sugerida": {
+        "target": [
+          0.0,
+          7.83,
+          -5.658
+        ],
+        "position": [
+          2.2,
+          8.63,
+          10.342
+        ]
+      }
+    },
+    {
+      "id": "incendios",
+      "titulo": "Deteccion de incendios",
+      "progreso_inicio": 0.38462,
+      "progreso_fin": 0.46154,
+      "activar": [
+        "SYS_FIRE"
+      ],
+      "visibles_acumulados": [
+        "SYS_DATACENTER",
+        "SYS_POWER",
+        "SYS_NETWORK",
+        "SYS_CCTV",
+        "SYS_ACCESS",
+        "SYS_FIRE"
+      ],
+      "camera_sugerida": {
+        "target": [
+          0.0,
+          7.0435,
+          -3.205
+        ],
+        "position": [
+          2.2,
+          7.8435,
+          12.795
+        ]
+      }
+    },
+    {
+      "id": "llamado",
+      "titulo": "Llamado de enfermeras",
+      "progreso_inicio": 0.46154,
+      "progreso_fin": 0.53846,
+      "activar": [
+        "SYS_NURSE_CALL"
+      ],
+      "visibles_acumulados": [
+        "SYS_DATACENTER",
+        "SYS_POWER",
+        "SYS_NETWORK",
+        "SYS_CCTV",
+        "SYS_ACCESS",
+        "SYS_FIRE",
+        "SYS_NURSE_CALL"
+      ],
+      "camera_sugerida": {
+        "target": [
+          0.0,
+          9.855,
+          -1.8675
+        ],
+        "position": [
+          2.2,
+          10.655,
+          14.1325
+        ]
+      }
+    },
+    {
+      "id": "relojes",
+      "titulo": "Relojes sincronizados",
+      "progreso_inicio": 0.53846,
+      "progreso_fin": 0.61538,
+      "activar": [
+        "SYS_CLOCKS"
+      ],
+      "visibles_acumulados": [
+        "SYS_DATACENTER",
+        "SYS_POWER",
+        "SYS_NETWORK",
+        "SYS_CCTV",
+        "SYS_ACCESS",
+        "SYS_FIRE",
+        "SYS_NURSE_CALL",
+        "SYS_CLOCKS"
+      ],
+      "camera_sugerida": {
+        "target": [
+          0.5875,
+          7.245,
+          -3.988
+        ],
+        "position": [
+          2.7875,
+          8.045,
+          12.012
+        ]
+      }
+    },
+    {
+      "id": "gases",
+      "titulo": "Gases medicinales",
+      "progreso_inicio": 0.61538,
+      "progreso_fin": 0.69231,
+      "activar": [
+        "SYS_MEDICAL_GAS"
+      ],
+      "visibles_acumulados": [
+        "SYS_DATACENTER",
+        "SYS_POWER",
+        "SYS_NETWORK",
+        "SYS_CCTV",
+        "SYS_ACCESS",
+        "SYS_FIRE",
+        "SYS_NURSE_CALL",
+        "SYS_CLOCKS",
+        "SYS_MEDICAL_GAS"
+      ],
+      "camera_sugerida": {
+        "target": [
+          1.035,
+          5.55,
+          -3.379
+        ],
+        "position": [
+          3.235,
+          6.35,
+          12.621
+        ]
+      }
+    },
+    {
+      "id": "climatizacion",
+      "titulo": "Climatizacion y BMS",
+      "progreso_inicio": 0.69231,
+      "progreso_fin": 0.76923,
+      "activar": [
+        "SYS_HVAC",
+        "SYS_BMS"
+      ],
+      "visibles_acumulados": [
+        "SYS_DATACENTER",
+        "SYS_POWER",
+        "SYS_NETWORK",
+        "SYS_CCTV",
+        "SYS_ACCESS",
+        "SYS_FIRE",
+        "SYS_NURSE_CALL",
+        "SYS_CLOCKS",
+        "SYS_MEDICAL_GAS",
+        "SYS_HVAC",
+        "SYS_BMS"
+      ],
+      "camera_sugerida": {
+        "target": [
+          1.25867,
+          8.3,
+          -3.4175
+        ],
+        "position": [
+          3.45867,
+          9.1,
+          12.5825
+        ]
+      }
+    },
+    {
+      "id": "audio",
+      "titulo": "Sonorizacion y perifoneo",
+      "progreso_inicio": 0.76923,
+      "progreso_fin": 0.84615,
+      "activar": [
+        "SYS_AUDIO"
+      ],
+      "visibles_acumulados": [
+        "SYS_DATACENTER",
+        "SYS_POWER",
+        "SYS_NETWORK",
+        "SYS_CCTV",
+        "SYS_ACCESS",
+        "SYS_FIRE",
+        "SYS_NURSE_CALL",
+        "SYS_CLOCKS",
+        "SYS_MEDICAL_GAS",
+        "SYS_HVAC",
+        "SYS_BMS",
+        "SYS_AUDIO"
+      ],
+      "camera_sugerida": {
+        "target": [
+          2.05,
+          7.759,
+          0.9
+        ],
+        "position": [
+          4.25,
+          8.559,
+          16.9
+        ]
+      }
+    },
+    {
+      "id": "catv",
+      "titulo": "Television CATV",
+      "progreso_inicio": 0.84615,
+      "progreso_fin": 0.92308,
+      "activar": [
+        "SYS_CATV"
+      ],
+      "visibles_acumulados": [
+        "SYS_DATACENTER",
+        "SYS_POWER",
+        "SYS_NETWORK",
+        "SYS_CCTV",
+        "SYS_ACCESS",
+        "SYS_FIRE",
+        "SYS_NURSE_CALL",
+        "SYS_CLOCKS",
+        "SYS_MEDICAL_GAS",
+        "SYS_HVAC",
+        "SYS_BMS",
+        "SYS_AUDIO",
+        "SYS_CATV"
+      ],
+      "camera_sugerida": {
+        "target": [
+          -2.47125,
+          10.13,
+          -1.1
+        ],
+        "position": [
+          -0.27125,
+          10.93,
+          14.9
+        ]
+      }
+    },
+    {
+      "id": "integracion",
+      "titulo": "Todo conectado",
+      "progreso_inicio": 0.92308,
+      "progreso_fin": 1.0,
+      "activar": [],
+      "visibles_acumulados": [
+        "SYS_DATACENTER",
+        "SYS_POWER",
+        "SYS_NETWORK",
+        "SYS_CCTV",
+        "SYS_ACCESS",
+        "SYS_FIRE",
+        "SYS_NURSE_CALL",
+        "SYS_CLOCKS",
+        "SYS_MEDICAL_GAS",
+        "SYS_HVAC",
+        "SYS_BMS",
+        "SYS_AUDIO",
+        "SYS_CATV"
+      ],
+      "camera_sugerida": {
+        "position": [
+          5.2,
+          9.9,
+          42.0
+        ],
+        "target": [
+          -1.1,
+          6.65,
+          0.0
+        ],
+        "tipo": "orthographic",
+        "ortho_scale_blender": 26.0
+      }
+    }
+  ],
+  "estadisticas": {
+    "nodos": 1079,
+    "mallas_unicas": 1047,
+    "instancias_malla": 1047,
+    "triangulos_geometria_unica": 55764,
+    "triangulos_instanciados": 55764,
+    "primitivas_instanciadas_estimacion_draw_calls": 1047,
+    "materiales": 42,
+    "imagenes": 0,
+    "extensiones": [],
+    "bytes_glb": 3108608,
+    "MB_glb": 3.109
+  },
+  "notas": [
+    "Modelo ilustrativo, no plano de ingenieria.",
+    "No hay animaciones de scroll incorporadas: implementar en Three.js.",
+    "Render de Blender no equivale a la iluminacion web.",
+    "Al centrar/escalar el modelo, aplicar misma transformacion a las rutas y camaras.",
+    "Revelar rutas mediante geometria progresiva siguiendo puntos; no animar escala del tubo completo.",
+    "Las etapas son una propuesta narrativa; ajustar en la web.",
+    "No ocultar ROOM_* para el estado inicial; los muebles de esos ambientes permanecen visibles."
+  ],
+  "avisos_07": [],
+  "avisos_exportacion": [
+    "Muchas primitivas/draw calls potenciales: agrupar mallas estaticas por material en la web, sin perder SYS_* ni rutas."
+  ]
+}

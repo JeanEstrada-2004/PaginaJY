@@ -1,0 +1,246 @@
+---
+// Portada clara con el Ecosistema J&Y (propuesta de la fase A: por ahora solo la
+// usa el laboratorio). Estilo del prototipo —fondo claro, titular en dos tonos,
+// ceja naranja— con el contenido y las acciones del Home actual.
+import Icon from './Icon.astro';
+import Ecosistema from './Ecosistema.astro';
+import { EMPRESA, MAPA, waLink } from '../data/site';
+
+interface Props {
+  lab?: boolean;
+  glb?: string;
+  /** Ancla de la sección siguiente (para «Desplázate para descubrir»). */
+  siguiente?: string;
+}
+const { lab = false, glb, siguiente = '#hospital' } = Astro.props;
+---
+<section class="pe" data-eco-seccion aria-labelledby="pe-title">
+  <div class="pe__grid wrap">
+    <div class="pe__texto">
+      <p class="pe__ceja">Ingeniería e integración tecnológica</p>
+      <h1 id="pe-title" class="pe__t">
+        <span class="pe__l">Integramos</span>
+        <span class="pe__l">tecnología en</span>
+        <span class="pe__l pe__l--2">infraestructura real.</span>
+      </h1>
+      <p class="pe__lede" data-hero-fade>
+        Diseñamos, instalamos y mantenemos redes, centros de datos, seguridad electrónica, energía y
+        obras civiles para hospitales, plantas industriales, instituciones y universidades. Un solo
+        equipo responsable, de Arequipa para todo el Perú.
+      </p>
+      <div class="pe__acc" data-hero-fade>
+        <a class="btn" href={waLink()} target="_blank" rel="noopener">
+          <Icon name="whatsapp" /> Escríbanos por WhatsApp
+        </a>
+        <a class="btn btn--outline pe__sec" href="/servicios/">Ver servicios <Icon name="arrow" /></a>
+      </div>
+      <ul class="pe__datos" data-hero-fade>
+        <li><strong class="num">{EMPRESA.fundacion}</strong><span>Desde Arequipa</span></li>
+        <li><strong>Homologada</strong><span>Integradora TIC</span></li>
+        <li><strong class="num">{MAPA.length}</strong><span>Regiones con proyectos</span></li>
+      </ul>
+    </div>
+    <div class="pe__vis">
+      <Ecosistema lab={lab} glb={glb} />
+    </div>
+  </div>
+  <div class="wrap pe__pie">
+    <span>Arequipa · Perú</span>
+    <a href={siguiente}>Desplázate para descubrir <span aria-hidden="true">↓</span></a>
+  </div>
+</section>
+
+<style>
+  .pe {
+    --pe-tinta: #142f4d;
+    --pe-acero: #4a6d8f;
+    --pe-naranja: #c45122;
+    position: relative;
+    overflow-x: clip;
+    min-height: calc(100svh - var(--header-h));
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding-top: clamp(1.5rem, 3vw, 3rem);
+    color: var(--pe-tinta);
+    background:
+      radial-gradient(ellipse 46% 58% at 74% 50%, #ffffff 0%, rgba(255, 255, 255, 0) 72%),
+      linear-gradient(180deg, #f4f7fa 0%, #eaeff4 100%);
+  }
+  .pe__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 30rem) minmax(0, 1fr);
+    align-items: center;
+    gap: clamp(2rem, 5vw, 6rem);
+    flex: 1;
+  }
+  .pe__texto {
+    position: relative;
+    z-index: 2;
+  }
+  .pe__ceja {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    margin: 0 0 clamp(1.1rem, 2vw, 1.6rem);
+    color: var(--pe-naranja);
+    font-size: 0.76rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+  .pe__ceja::before {
+    content: '';
+    width: 1.75rem;
+    height: 1px;
+    background: currentColor;
+  }
+  .pe__t {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    font-size: clamp(2.5rem, min(1.2rem + 3.3vw, 8.4svh), 4.4rem);
+    font-weight: 650;
+    line-height: 0.98;
+    letter-spacing: -0.035em;
+    color: var(--pe-tinta);
+  }
+  .pe__l {
+    white-space: nowrap;
+  }
+  .pe__l--2 {
+    color: var(--pe-acero);
+  }
+  .pe__lede {
+    margin: clamp(1.25rem, 2vw, 1.75rem) 0 0;
+    max-width: 29rem;
+    color: #4a5a6e;
+    font-size: clamp(1.02rem, 0.9rem + 0.3vw, 1.15rem);
+    line-height: 1.6;
+  }
+  .pe__acc {
+    margin-top: clamp(1.5rem, 2.4vw, 2.2rem);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+  .pe__sec {
+    --btn-fg: var(--pe-tinta);
+    --btn-bd: rgba(20, 47, 77, 0.35);
+  }
+  .pe__sec:hover {
+    --btn-bd: var(--pe-tinta);
+  }
+  .pe__datos {
+    list-style: none;
+    margin: clamp(1.75rem, 3vw, 2.75rem) 0 0;
+    padding: 1.1rem 0 0;
+    border-top: 1px solid rgba(20, 47, 77, 0.14);
+    display: grid;
+    grid-template-columns: repeat(3, auto);
+    justify-content: start;
+    gap: 0.5rem clamp(1.25rem, 3vw, 2.5rem);
+  }
+  .pe__datos li {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+  }
+  .pe__datos strong {
+    font-size: 1.15rem;
+    font-weight: 650;
+    letter-spacing: -0.01em;
+  }
+  .pe__datos span {
+    color: #5b6b80;
+    font-size: 0.82rem;
+  }
+  /* el modelo es el protagonista: usa parte del margen derecho, pero su alto se
+     ajusta a la pantalla (en monitores anchos y bajos no se corta abajo) */
+  .pe__vis {
+    --lado: max(var(--gutter), (100vw - var(--maxw)) / 2);
+    min-width: 0;
+    margin-right: calc(-1 * clamp(0px, var(--lado) - 2rem, 14rem));
+    display: flex;
+    justify-content: center;
+  }
+  .pe__vis :global(.eco) {
+    width: min(100%, 54rem, calc((100svh - var(--header-h) - 9rem) * 1.11));
+  }
+  .pe__pie {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-top: clamp(0.5rem, 1.5vw, 1.25rem);
+    padding-block: 1rem 1.4rem;
+    border-top: 1px solid rgba(20, 47, 77, 0.12);
+    color: #5b6b80;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+  .pe__pie a {
+    color: inherit;
+    text-decoration: none;
+  }
+  .pe__pie a:hover {
+    color: var(--pe-naranja);
+  }
+
+  /* laptops bajas: los datos se repiten justo en la sección siguiente */
+  @media (min-width: 74.01rem) and (max-height: 50rem) {
+    .pe__datos {
+      display: none;
+    }
+    .pe {
+      padding-top: 1rem;
+    }
+  }
+
+  @media (max-width: 74rem) {
+    .pe {
+      min-height: 0;
+    }
+    .pe__grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .pe__vis {
+      margin: 0 auto;
+      width: min(100%, 44rem);
+    }
+    .pe__vis :global(.eco) {
+      width: 100%;
+    }
+    .pe__lede {
+      max-width: 38rem;
+    }
+  }
+  @media (max-width: 40rem) {
+    /* en celular el modelo sube: los datos se repiten justo en la sección siguiente */
+    .pe__datos {
+      display: none;
+    }
+    .pe__ceja {
+      letter-spacing: 0.1em;
+      font-size: 0.7rem;
+    }
+    .pe__ceja::before {
+      width: 1.25rem;
+    }
+    .pe__acc {
+      gap: 0.6rem;
+    }
+    .pe__vis {
+      margin-top: 0.5rem;
+    }
+    .pe__pie a {
+      display: none;
+    }
+  }
+  @media (max-width: 30rem) {
+    .pe__l {
+      white-space: normal;
+    }
+  }
+</style>

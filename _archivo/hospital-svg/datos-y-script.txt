@@ -1,0 +1,143 @@
+Sección del hospital en SVG (reemplazada por el hospital 3D el 2026-11-27).
+Para restaurarla: devolver Hospital.astro y HospitalScene.astro a src/components/,
+volver a poner estos datos en src/data (catalogo.ts y site.ts) y el bloque de
+script en src/scripts/home.ts (y llamar hospital()), y usar <Hospital /> en
+src/pages/index.astro en lugar de <Hospital3D />.
+
+===== src/data/catalogo.ts =====
+/* ==========================================================================
+   Hospital: secuencia del recorrido de la portada
+   ========================================================================== */
+
+export type PasoHospital = {
+  id: string;
+  titulo: string;
+  texto: string;
+  foto: 'sala' | 'pasillo' | 'habitacion' | null;
+  servicio: string;
+};
+
+export const HOSPITAL_PASOS: PasoHospital[] = [
+  { id: 'base', titulo: 'Un hospital, antes de los sistemas', texto: 'Cuatro niveles: la sala técnica en el sótano, el ingreso y la emergencia, la hospitalización y las áreas críticas. Así lo recibimos.', foto: null, servicio: '' },
+  { id: 'datacenter', titulo: 'Se enciende el centro de datos', texto: 'Racks, servidores y UPS en la sala técnica: desde aquí se alimentan y gestionan los demás sistemas.', foto: 'sala', servicio: 'centro-de-datos' },
+  { id: 'cableado', titulo: 'La fibra y el cableado recorren cada piso', texto: 'Montantes de fibra óptica y cableado estructurado llevan voz, datos y video a cada nivel, certificados con OTDR.', foto: 'sala', servicio: 'cableado-estructurado-y-fibra-optica' },
+  { id: 'cctv', titulo: 'Cámaras en accesos y pasillos', texto: 'Videovigilancia IP con grabación NVR, monitoreada desde la central o desde un celular.', foto: 'pasillo', servicio: 'cctv' },
+  { id: 'accesos', titulo: 'Control de accesos por zonas', texto: 'Lectoras y cerraduras en el ingreso, la sala técnica y las áreas restringidas, con horarios y niveles por persona.', foto: 'pasillo', servicio: 'control-de-accesos' },
+  { id: 'enfermeras', titulo: 'Llamado de enfermeras en cada cama', texto: 'Del pulsador de cama al puesto de enfermería, con lámpara de pasillo y código azul. Representantes oficiales de Gerión.', foto: 'habitacion', servicio: 'llamado-de-enfermeras' },
+  { id: 'relojes', titulo: 'La misma hora en todo el edificio', texto: 'Un reloj maestro sincroniza los relojes de pasillos, habitaciones y quirófanos. Representantes oficiales de Sapling.', foto: 'habitacion', servicio: 'relojes-sincronizados' },
+  { id: 'bms', titulo: 'El BMS lo supervisa todo', texto: 'Una sola plataforma reúne los eventos de energía, climatización, alarmas, CCTV y accesos.', foto: 'sala', servicio: 'bms' },
+  { id: 'all', titulo: 'Un hospital conectado, un solo responsable', texto: 'Se suman la detección de incendios, la sonorización y los gases medicinales. Diseño, instalación, puesta en marcha y mantenimiento con un solo interlocutor.', foto: null, servicio: '' },
+];
+
+===== src/data/site.ts =====
+export const ESPACIOS = [
+  { id: 'sala', nombre: 'Sala técnica', piso: 'Sótano', foto: '/img/espacios/sala-tecnica.webp', w: 1600, h: 1168, alt: 'Sala técnica con racks, cableado de red y módulo de energía (foto ilustrativa de banco de imágenes)' },
+  { id: 'pasillo', nombre: 'Pasillo y accesos', piso: 'Piso 1', foto: '/img/espacios/pasillo.webp', w: 1600, h: 1200, alt: 'Pasillo de hospital con puertas de acceso (foto ilustrativa de banco de imágenes)' },
+  { id: 'habitacion', nombre: 'Habitación de paciente', piso: 'Piso 2', foto: '/img/espacios/habitacion.webp', w: 1600, h: 1200, alt: 'Habitación de hospital con cabecera de cama, reloj y panel de llamado (foto ilustrativa de banco de imágenes)' },
+] as const;
+
+/**
+ * Sistemas del recorrido. x/y: punto señalado sobre la foto (en %);
+ * tx/ty: esquina de la etiqueta (en %). El orden es el del recorrido.
+ */
+export const SISTEMAS = [
+  { id: 'cableado', codigo: 'CAB-01', espacio: 'sala', x: 23, y: 45, tx: 30, ty: 54, nombre: 'Cableado estructurado y fibra óptica', texto: 'La columna vertebral: montantes, bandejas y fibra que llevan voz, datos y video a cada piso, certificados con pruebas OTDR.' },
+  { id: 'datacenter', codigo: 'DC-01', espacio: 'sala', x: 12, y: 75, tx: 19, ty: 83, nombre: 'Centro de datos', texto: 'Racks, servidores, UPS, climatización y control ambiental para el cuarto donde vive la información de la organización.' },
+  { id: 'bms', codigo: 'BMS-01', espacio: 'sala', x: 66, y: 44, tx: 56, ty: 62, nombre: 'BMS · gestión del edificio', texto: 'Una sola plataforma que integra y supervisa energía, climatización, alarmas, CCTV y accesos.' },
+  { id: 'accesos', codigo: 'ACC-01', espacio: 'pasillo', x: 6, y: 38, tx: 13, ty: 50, nombre: 'Control de accesos', texto: 'Zonas restringidas, horarios y niveles de acceso por persona, con lectoras, cerraduras y software centralizado.' },
+  { id: 'cctv', codigo: 'CCTV-01', espacio: 'pasillo', x: 46, y: 12, tx: 20, ty: 18, nombre: 'Videovigilancia CCTV', texto: 'Cámaras IP y analógicas, grabación NVR y monitoreo en tiempo real desde la central o desde un celular.' },
+  { id: 'sonido', codigo: 'SON-01', espacio: 'pasillo', x: 63, y: 13, tx: 64, ty: 30, nombre: 'Sonorización y perifoneo', texto: 'Evacuación por voz, avisos generales y música ambiental, controlados por zonas.' },
+  { id: 'enfermeras', codigo: 'LLE-01', espacio: 'habitacion', x: 51, y: 42, tx: 64, ty: 48, nombre: 'Llamado de enfermeras', texto: 'Del pulsador de cama al puesto de enfermería: llamadas, código azul y lámparas de pasillo. Representantes oficiales de Gerión.' },
+  { id: 'gases', codigo: 'GAS-01', espacio: 'habitacion', x: 42, y: 50, tx: 6, ty: 30, nombre: 'Gases medicinales', texto: 'Redes de oxígeno, aire y vacío medicinal hasta la cabecera de cada cama.' },
+  { id: 'relojes', codigo: 'REL-01', espacio: 'habitacion', x: 54.5, y: 37, tx: 64, ty: 28, nombre: 'Relojes sincronizados', texto: 'Un reloj maestro da la misma hora exacta a todos los relojes del edificio. Representantes oficiales de Sapling.' },
+  { id: 'incendios', codigo: 'INC-01', espacio: 'habitacion', x: 83, y: 6, tx: 64, ty: 12, nombre: 'Detección y extinción de incendios', texto: 'Detectores de humo y calor, alarmas y extinción por agente limpio para salas de servidores y control.' },
+] as const;
+
+===== src/scripts/home.ts =====
+/* ---------- 2. Hospital: una escena, los sistemas se conectan con el scroll ---------- */
+const CAPAS: Record<string, string[]> = {
+  base: [],
+  datacenter: ['datacenter'],
+  cableado: ['cableado'],
+  cctv: ['cctv'],
+  accesos: ['accesos'],
+  enfermeras: ['enfermeras'],
+  relojes: ['relojes'],
+  bms: ['bms'],
+  all: ['incendios', 'sonido', 'gases'],
+};
+const FOTO: Record<string, string | null> = {
+  base: null,
+  datacenter: 'sala',
+  cableado: 'sala',
+  cctv: 'pasillo',
+  accesos: 'pasillo',
+  enfermeras: 'habitacion',
+  relojes: 'habitacion',
+  bms: 'sala',
+  all: null,
+};
+
+function hospital() {
+  const root = $('[data-hosp]');
+  const scene = root && $('[data-scene]', root);
+  const track = root && $('[data-hosp-track]', root);
+  if (!root || !scene || !track) return;
+  if (!motionOk) {
+    scene.classList.add('is-all');
+    return;
+  }
+
+  const steps = $$('[data-step]', root);
+  const ids = steps.map((s) => s.dataset.step!);
+  const rail = $$('[data-rail]', root);
+  const photos = $$('[data-photo]', root);
+  const groups = new Map($$<SVGGElement>('.sys', scene).map((g) => [g.dataset.sys!, g]));
+  const strokes = new Map(
+    [...groups].map(([id, g]) => [id, $$<SVGGeometryElement>('path:not(.sys__dash), circle', g)]),
+  );
+  const tags = $$('[data-scene-tag]', scene);
+  const lines = $$('[data-scene-line]', scene);
+  const N = ids.length;
+  let current = -1;
+
+  const setStep = (i: number) => {
+    if (i === current) return;
+    current = i;
+    const id = ids[i];
+    steps.forEach((s, k) => s.classList.toggle('is-on', k === i));
+    rail.forEach((r, k) => {
+      r.classList.toggle('is-on', k === i);
+      r.classList.toggle('is-past', k < i);
+    });
+    const foto = FOTO[id] ?? FOTO[ids[Math.max(0, i - 1)]];
+    photos.forEach((p) => p.classList.toggle('is-on', p.dataset.photo === foto));
+    ids.forEach((sid, k) =>
+      CAPAS[sid].forEach((g) => {
+        groups.get(g)?.classList.toggle('is-active', k === i);
+        groups.get(g)?.classList.toggle('is-on', k <= i);
+      }),
+    );
+    tags.forEach((t) => t.classList.toggle('is-on', t.dataset.sceneTag === id));
+    lines.forEach((l) => l.classList.toggle('is-on', l.dataset.sceneLine === id));
+    scene.classList.toggle('is-all', id === 'all');
+  };
+
+  ScrollTrigger.create({
+    trigger: track,
+    start: () => `top top+=${headerH()}`,
+    end: 'bottom bottom',
+    invalidateOnRefresh: true,
+    onUpdate: (self) => {
+      const x = self.progress * N;
+      const i = Math.min(N - 1, Math.floor(x));
+      setStep(i);
+      ids.forEach((sid, k) => {
+        const v = k < i ? 1 : k > i ? 0 : clamp01((x - i) * 1.9 + 0.08);
+        CAPAS[sid].forEach((g) => strokes.get(g)?.forEach((el) => (el.style.strokeDashoffset = String(1 - v))));
+      });
+    },
+  });
+  setStep(0);
+}
+

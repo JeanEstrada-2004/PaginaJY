@@ -1,0 +1,590 @@
+---
+// Sección «Un hospital, sistema por sistema» con el hospital 3D.
+// Mejora progresiva (ver src/scripts/hospital3d/cargador.ts):
+//  - base (sin JS, sin WebGL, movimiento reducido): render de Blender y los nueve
+//    pasos como lista, con sus enlaces a servicios;
+//  - html.h3d-3d (lo pone el script del <head> de Base.astro): escena fija de
+//    pantalla completa por capas, textos guiados por el scroll;
+//  - .is-listo: el hospital 3D reemplaza al render.
+// `manual`: no se inicia sola (el laboratorio la inicia para obtener el control).
+// `lab`: agrega la capa de depuración de encuadres.
+import { Image } from 'astro:assets';
+import { ALTO_PISTA_SVH, ALTO_PISTA_SVH_RETRATO, ETAPAS } from '../scripts/hospital3d/etapas';
+import render from '../assets/hospital-3d/hospital_jy_render.webp';
+
+interface Props {
+  manual?: boolean;
+  lab?: boolean;
+}
+const { manual = false, lab = false } = Astro.props;
+const ultima = ETAPAS.length - 1;
+---
+<section
+  class="h3d navy"
+  id="hospital"
+  aria-labelledby="h3d-titulo"
+  data-h3d
+  data-h3d-manual={manual ? '' : undefined}
+>
+  <div class="h3d__pista" data-h3d-pista style={`--alto:${ALTO_PISTA_SVH}svh;--alto-retrato:${ALTO_PISTA_SVH_RETRATO}svh`}>
+    <div class="h3d__fijo" data-h3d-fijo>
+      <!-- Velos de lectura: solo aparecen donde hay texto -->
+      <div class="h3d__velo h3d__velo--izq" data-velo="izq" aria-hidden="true"></div>
+      <div class="h3d__velo h3d__velo--der" data-velo="der" aria-hidden="true"></div>
+      <div class="h3d__velo h3d__velo--arriba" data-velo="arriba" aria-hidden="true"></div>
+      <div class="h3d__velo h3d__velo--abajo" data-velo="abajo" aria-hidden="true"></div>
+      <!-- Capa 3: etiquetas sobre los equipos -->
+      <svg class="h3d__lineas" data-h3d-lineas aria-hidden="true"></svg>
+      <div class="h3d__rotulos" data-h3d-rotulos aria-hidden="true"></div>
+      <!-- Capa 4: textos (en orden de lectura; también es la versión sin 3D) -->
+      <ol class="h3d__textos">
+        {ETAPAS.map((e, i) => (
+          <li class:list={['h3d__texto', `h3d__texto--${e.lado}`, { 'h3d__texto--portada': i === 0 || i === ultima }]} data-h3d-texto>
+            {e.ceja && <p class="ceja h3d__ceja">{e.ceja}</p>}
+            {i === 0 ? (
+              <h2 class="h3d__titulo t-sec" id="h3d-titulo">{e.titulo}{e.tono && <> <span class="tono">{e.tono}</span></>}</h2>
+            ) : (
+              <h3 class="h3d__titulo">{e.titulo}</h3>
+            )}
+            <p class="h3d__desc">{e.texto}</p>
+            {e.servicios.length > 0 && (
+              <ul class="h3d__serv" aria-label="Servicios relacionados">
+                {e.servicios.map((s) => (
+                  <li><a href={`/servicios/${s.slug}/`}>{s.nombre}</a></li>
+                ))}
+              </ul>
+            )}
+            {e.enlace && <a class="h3d__enlace" href={e.enlace.href}>{e.enlace.texto} <span aria-hidden="true">→</span></a>}
+          </li>
+        ))}
+      </ol>
+      <!-- Capa 2: el hospital (render de Blender mientras carga o si no hay 3D) -->
+      <div class="h3d__escena" data-h3d-escena>
+        <Image
+          class="h3d__render"
+          src={render}
+          widths={[640, 960, 1280, 1600]}
+          sizes="(max-aspect-ratio: 9/10) 100vw, (max-width: 84rem) 76vw, 64rem"
+          alt="Hospital en corte con sus cuatro niveles y todos sus sistemas integrados (representación conceptual)"
+          loading="lazy"
+          decoding="async"
+          fetchpriority="low"
+        />
+        <canvas class="h3d__lienzo" data-h3d-lienzo aria-hidden="true"></canvas>
+      </div>
+      <!-- Capa 5: progreso -->
+      <div class="h3d__progreso" aria-hidden="true">
+        <span class="h3d__barra"><span data-h3d-avance></span></span>
+        {ETAPAS.map((_, i) => <span class="h3d__punto" style={`--i:${i}`} data-h3d-punto></span>)}
+      </div>
+      <p class="h3d__nota">Representación conceptual de integración tecnológica en un hospital: no corresponde a una obra ejecutada por J&amp;Y.</p>
+      {lab && <div class="h3d__depuracion" data-h3d-depuracion aria-hidden="true"></div>}
+    </div>
+  </div>
+</section>
+
+{!manual && (
+  <script>
+    import { iniciar } from '../scripts/hospital3d/cargador';
+    // La sección está lejos del inicio: se prepara en un momento libre tras la
+    // carga, para no competir con el primer pintado. Se marca viva ya, para que
+    // la protección del script en línea no la devuelva a la lista.
+    const secciones = Array.from(document.querySelectorAll<HTMLElement>('[data-h3d]:not([data-h3d-manual])'));
+    secciones.forEach((s) => (s.dataset.h3dVivo = ''));
+    const libre = (f: () => void) => ('requestIdleCallback' in window ? requestIdleCallback(f, { timeout: 1500 }) : setTimeout(f, 300));
+    const preparar = () => libre(() => secciones.forEach((s) => iniciar(s)));
+    if (document.readyState === 'complete') preparar();
+    else addEventListener('load', preparar, { once: true });
+  </script>
+)}
+
+<style>
+  /* =====================================================================
+     Base: render y pasos como lista (sin JS, sin WebGL, movimiento reducido)
+     ===================================================================== */
+  .h3d {
+    --margen: max(var(--gutter), (100vw - var(--maxw)) / 2);
+    position: relative;
+  }
+  .h3d__fijo {
+    padding-block: var(--section);
+  }
+  .h3d__escena {
+    width: min(100% - var(--gutter) * 2, 64rem);
+    margin: 0 auto 2.5rem;
+  }
+  .h3d__render {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .h3d__lienzo,
+  .h3d__velo,
+  .h3d__lineas,
+  .h3d__rotulos,
+  .h3d__progreso,
+  .h3d__depuracion {
+    display: none;
+  }
+  .h3d__textos {
+    list-style: none;
+    width: min(100% - var(--gutter) * 2, var(--maxw));
+    margin-inline: auto;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+    gap: 2.25rem clamp(1.5rem, 3vw, 3rem);
+  }
+  /* sin 3D: los pasos a la izquierda y el render fijo al costado mientras se leen */
+  :global(html:not(.h3d-3d)) .h3d .h3d__fijo {
+    width: min(100% - var(--gutter) * 2, var(--maxw));
+    margin-inline: auto;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    gap: 1.5rem clamp(2rem, 5vw, 4.5rem);
+    align-items: start;
+  }
+  :global(html:not(.h3d-3d)) .h3d .h3d__textos {
+    width: auto;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2rem;
+  }
+  :global(html:not(.h3d-3d)) .h3d .h3d__escena {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    position: sticky;
+    top: calc(var(--header-h) + 2rem);
+    width: auto;
+    margin: 0;
+  }
+  :global(html:not(.h3d-3d)) .h3d .h3d__nota {
+    width: auto;
+    margin: 0;
+  }
+  @media (max-width: 60rem) {
+    :global(html:not(.h3d-3d)) .h3d .h3d__fijo {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    :global(html:not(.h3d-3d)) .h3d .h3d__escena {
+      grid-column: auto;
+      grid-row: auto;
+      position: static;
+      order: -1;
+    }
+  }
+  .h3d__texto--portada {
+    grid-column: 1 / -1;
+  }
+  .h3d__titulo {
+    font-size: var(--t-h3);
+    color: var(--on-navy);
+    margin-bottom: 0.6rem;
+    text-wrap: balance;
+  }
+  .h3d__texto--portada .h3d__titulo {
+    font-size: var(--t-h2);
+  }
+  .h3d__titulo.t-sec {
+    font-size: clamp(2.3rem, 1.15rem + 3.1vw, 4.3rem);
+  }
+  .h3d__titulo.t-sec :global(.tono) {
+    color: var(--steel-on-navy);
+  }
+  .h3d__ceja {
+    color: var(--orange-on-navy);
+  }
+  :global(.h3d-3d) .h3d .h3d__texto--arriba .h3d__ceja {
+    justify-content: center;
+  }
+  .h3d__desc {
+    color: var(--on-navy-2);
+    max-width: 34rem;
+  }
+  .h3d__texto--portada .h3d__desc {
+    font-size: var(--t-lede);
+  }
+  .h3d__serv {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-top: 1rem;
+  }
+  .h3d__serv a {
+    display: inline-block;
+    padding: 0.3rem 0.7rem;
+    border: 1px solid var(--line-navy);
+    border-radius: 999px;
+    font-size: 0.8125rem;
+    font-weight: 550;
+    color: var(--on-navy);
+    text-decoration: none;
+    background: rgba(10, 24, 46, 0.4);
+    transition: border-color 0.2s, background-color 0.2s;
+  }
+  .h3d__serv a:hover,
+  .h3d__serv a:focus-visible {
+    border-color: var(--orange-on-navy);
+    background: rgba(240, 138, 95, 0.14);
+  }
+  .h3d__enlace {
+    display: inline-block;
+    margin-top: 1.1rem;
+    font-weight: 600;
+    color: var(--on-navy);
+    text-decoration: none;
+    border-bottom: 1px solid var(--orange-on-navy);
+    padding-bottom: 0.15rem;
+  }
+  .h3d a:focus-visible {
+    outline: 2px solid var(--orange-on-navy);
+    outline-offset: 3px;
+  }
+  .h3d__nota {
+    width: min(100% - var(--gutter) * 2, var(--maxw));
+    margin: 2rem auto 0;
+    font-size: 0.8rem;
+    color: var(--on-navy-2);
+  }
+
+  /* =====================================================================
+     html.h3d-3d: escena de pantalla completa por capas
+     ===================================================================== */
+  :global(.h3d-3d) .h3d .h3d__pista {
+    height: var(--alto);
+  }
+  :global(.h3d-3d) .h3d .h3d__fijo {
+    position: sticky;
+    top: var(--header-h);
+    height: calc(100svh - var(--header-h));
+    padding: 0;
+    overflow: hidden;
+    /* Capa 1: fondo. Un resplandor muy leve detrás del edificio, sin cuadrícula */
+    background:
+      radial-gradient(ellipse 58% 62% at 58% 58%, rgba(30, 79, 145, 0.32), transparent 70%),
+      linear-gradient(180deg, #0f2240 0%, #0c1c36 100%);
+  }
+  :global(.h3d-3d) .h3d .h3d__escena {
+    position: absolute;
+    inset: 0;
+    width: auto;
+    margin: 0;
+    z-index: 0;
+  }
+  :global(.h3d-3d) .h3d .h3d__velo {
+    z-index: 1;
+  }
+  :global(.h3d-3d) .h3d :is(.h3d__lineas, .h3d__rotulos) {
+    z-index: 2;
+  }
+  :global(.h3d-3d) .h3d :is(.h3d__textos, .h3d__progreso, .h3d__nota) {
+    z-index: 3;
+  }
+  /* el render ocupa el lugar del hospital al inicio: el cambio al 3D es un fundido */
+  :global(.h3d-3d) .h3d .h3d__render {
+    position: absolute;
+    left: 12%;
+    top: 30%;
+    width: 76%;
+    height: 67%;
+    object-fit: contain;
+    transition: opacity 0.7s;
+  }
+  :global(.h3d-3d) .h3d .h3d__lienzo {
+    display: block;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    transition: opacity 0.7s;
+  }
+  .h3d.is-listo .h3d__lienzo {
+    opacity: 1;
+  }
+  .h3d.is-listo .h3d__render {
+    opacity: 0;
+  }
+  .h3d.is-listo.is-comparar .h3d__render {
+    opacity: 0.5;
+  }
+
+  /* Velos de lectura: el azul de la sección detrás del texto */
+  :global(.h3d-3d) .h3d .h3d__velo {
+    display: block;
+    position: absolute;
+    pointer-events: none;
+    opacity: 0;
+  }
+  .h3d__velo--izq {
+    inset: 0 auto 0 0;
+    width: 50%;
+    background: linear-gradient(90deg, rgba(12, 28, 54, 0.92) 0%, rgba(12, 28, 54, 0.78) 50%, transparent 100%);
+  }
+  .h3d__velo--der {
+    inset: 0 0 0 auto;
+    width: 50%;
+    background: linear-gradient(270deg, rgba(12, 28, 54, 0.94) 0%, rgba(12, 28, 54, 0.82) 52%, transparent 100%);
+  }
+  .h3d__velo--arriba {
+    inset: 0 0 auto 0;
+    height: 40%;
+    background: linear-gradient(180deg, rgba(12, 28, 54, 0.82) 0%, rgba(12, 28, 54, 0.45) 55%, transparent 100%);
+  }
+  .h3d__velo--abajo {
+    inset: auto 0 0 0;
+    height: 52%;
+    background: linear-gradient(0deg, rgba(12, 28, 54, 0.95) 0%, rgba(12, 28, 54, 0.8) 60%, transparent 100%);
+  }
+
+  /* Etiquetas */
+  .h3d.is-listo .h3d__lineas,
+  .h3d.is-listo .h3d__rotulos {
+    display: block;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+  .h3d__lineas :global(line) {
+    stroke: rgba(240, 138, 95, 0.9);
+    stroke-width: 1.25;
+  }
+  .h3d__lineas :global(circle) {
+    fill: #0c1c36;
+    stroke: #f08a5f;
+    stroke-width: 2;
+  }
+  .h3d__rotulos :global(.h3d__rotulo) {
+    position: absolute;
+    left: 0;
+    top: 0;
+    padding: 0.3rem 0.6rem;
+    border: 1px solid rgba(240, 138, 95, 0.55);
+    border-radius: 4px;
+    background: rgba(8, 18, 36, 0.86);
+    color: var(--on-navy);
+    font-size: 0.78rem;
+    font-weight: 600;
+    line-height: 1.2;
+    white-space: nowrap;
+    opacity: 0;
+    will-change: transform, opacity;
+  }
+
+  /* Textos sobre la escena: cada etapa en su lado */
+  :global(.h3d-3d) .h3d .h3d__textos {
+    position: absolute;
+    inset: 0;
+    width: auto;
+    margin: 0;
+    display: block;
+    pointer-events: none;
+  }
+  :global(.h3d-3d) .h3d .h3d__texto {
+    position: absolute;
+    width: min(25rem, 29vw);
+    opacity: 0;
+    /* invisibles no reciben clics; el foco de teclado sí llega y trae su etapa */
+    pointer-events: none;
+    --dx: 0px;
+    --dy: 0px;
+    will-change: transform, opacity;
+  }
+  :global(.h3d-3d) .h3d .h3d__texto.is-activo {
+    pointer-events: auto;
+  }
+  :global(.h3d-3d) .h3d .h3d__texto--izq {
+    left: var(--margen);
+    top: 50%;
+    transform: translate(var(--dx), calc(-50% + var(--dy)));
+  }
+  :global(.h3d-3d) .h3d .h3d__texto--der {
+    right: var(--margen);
+    top: 50%;
+    transform: translate(var(--dx), calc(-50% + var(--dy)));
+  }
+  :global(.h3d-3d) .h3d .h3d__texto--izq-arriba {
+    left: var(--margen);
+    top: clamp(1.5rem, 7vh, 4.5rem);
+    width: min(24rem, 23vw);
+    transform: translate(var(--dx), var(--dy));
+  }
+  :global(.h3d-3d) .h3d .h3d__texto--arriba {
+    left: 50%;
+    top: clamp(1.25rem, 5vh, 3.5rem);
+    width: min(46rem, 86vw);
+    text-align: center;
+    transform: translate(calc(-50% + var(--dx)), var(--dy));
+  }
+  :global(.h3d-3d) .h3d .h3d__texto--arriba .h3d__desc {
+    margin-inline: auto;
+  }
+  :global(.h3d-3d) .h3d .h3d__texto--arriba .h3d__serv {
+    justify-content: center;
+  }
+  /* monitores grandes: el texto acompaña la escala */
+  @media (min-width: 112rem) {
+    :global(.h3d-3d) .h3d .h3d__texto:not(.h3d__texto--arriba) {
+      width: min(29rem, 24vw);
+    }
+    :global(.h3d-3d) .h3d .h3d__texto--arriba {
+      width: min(56rem, 60vw);
+    }
+    :global(.h3d-3d) .h3d .h3d__texto--izq-arriba {
+      width: min(28rem, 22vw);
+    }
+    :global(.h3d-3d) .h3d .h3d__desc {
+      font-size: 1.125rem;
+    }
+    :global(.h3d-3d) .h3d .h3d__titulo {
+      font-size: 1.9rem;
+    }
+    :global(.h3d-3d) .h3d .h3d__texto--portada .h3d__titulo {
+      font-size: 3.4rem;
+    }
+  }
+
+  /* Progreso: una línea fina al costado, sin números */
+  :global(.h3d-3d) .h3d .h3d__progreso {
+    display: block;
+    position: absolute;
+    left: clamp(0.75rem, 1.6vw, 1.5rem);
+    top: 50%;
+    height: 34vh;
+    width: 6px;
+    transform: translateY(-50%);
+  }
+  .h3d__barra {
+    position: absolute;
+    left: 2px;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: rgba(169, 183, 204, 0.18);
+  }
+  .h3d__barra span {
+    position: absolute;
+    inset: 0;
+    background: var(--orange-on-navy);
+    transform-origin: top;
+    transform: scaleY(0);
+  }
+  .h3d__punto {
+    position: absolute;
+    left: 0;
+    top: calc(var(--i) / 9 * 100%);
+    width: 6px;
+    height: 6px;
+    margin-top: -3px;
+    border-radius: 50%;
+    background: #0c1c36;
+    border: 1px solid rgba(169, 183, 204, 0.45);
+    transition: background-color 0.3s, border-color 0.3s, transform 0.3s;
+  }
+  .h3d__punto.is-hecho {
+    background: var(--orange-on-navy);
+    border-color: var(--orange-on-navy);
+  }
+  .h3d__punto.is-on {
+    transform: scale(1.5);
+  }
+
+  :global(.h3d-3d) .h3d .h3d__nota {
+    position: absolute;
+    right: var(--margen);
+    bottom: 0.6rem;
+    width: auto;
+    margin: 0;
+    font-size: 0.72rem;
+    opacity: 0.8;
+  }
+
+  /* Depuración de encuadres (solo laboratorio) */
+  :global(.h3d-3d) .h3d .h3d__depuracion {
+    display: block;
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  .h3d__depuracion :global(.h3d__dep) {
+    position: absolute;
+    border: 1px dashed rgba(140, 198, 63, 0.9);
+  }
+  .h3d__depuracion :global(.h3d__dep--texto) {
+    border-color: rgba(240, 138, 95, 0.9);
+  }
+
+  /* =====================================================================
+     Pantallas verticales: hospital arriba a todo el ancho, texto abajo
+     (mismo criterio que narrativa.ts)
+     ===================================================================== */
+  @media (max-aspect-ratio: 9/10) {
+    :global(.h3d-3d) .h3d .h3d__pista {
+      height: var(--alto-retrato);
+    }
+    :global(.h3d-3d) .h3d .h3d__render {
+      left: 2%;
+      top: 4%;
+      width: 96%;
+      height: 50%;
+    }
+    :global(.h3d-3d) .h3d .h3d__texto,
+    :global(.h3d-3d) .h3d .h3d__texto--izq,
+    :global(.h3d-3d) .h3d .h3d__texto--der,
+    :global(.h3d-3d) .h3d .h3d__texto--izq-arriba,
+    :global(.h3d-3d) .h3d .h3d__texto--arriba {
+      left: var(--gutter);
+      right: var(--gutter);
+      top: auto;
+      /* sobre el botón flotante de WhatsApp y el área segura inferior */
+      bottom: calc(4.75rem + env(safe-area-inset-bottom, 0px));
+      width: auto;
+      text-align: left;
+      transform: translate(var(--dx), var(--dy));
+    }
+    :global(.h3d-3d) .h3d .h3d__texto--arriba .h3d__serv {
+      justify-content: flex-start;
+    }
+    :global(.h3d-3d) .h3d .h3d__texto--arriba .h3d__desc {
+      margin-inline: 0;
+    }
+    :global(.h3d-3d) .h3d .h3d__titulo,
+    :global(.h3d-3d) .h3d .h3d__texto--portada .h3d__titulo {
+      font-size: clamp(1.3rem, 5.4vw, 1.75rem);
+      margin-bottom: 0.4rem;
+    }
+    :global(.h3d-3d) .h3d .h3d__desc,
+    :global(.h3d-3d) .h3d .h3d__texto--portada .h3d__desc {
+      font-size: clamp(0.9rem, 3.7vw, 1rem);
+      line-height: 1.5;
+    }
+    :global(.h3d-3d) .h3d .h3d__serv {
+      margin-top: 0.7rem;
+    }
+    :global(.h3d-3d) .h3d .h3d__serv a {
+      font-size: 0.78rem;
+      padding: 0.25rem 0.6rem;
+    }
+    :global(.h3d-3d) .h3d .h3d__progreso {
+      display: none;
+    }
+    /* abajo, a la izquierda del botón de WhatsApp: no tapa los acercamientos */
+    :global(.h3d-3d) .h3d .h3d__nota {
+      bottom: calc(0.7rem + env(safe-area-inset-bottom, 0px));
+      left: var(--gutter);
+      right: 4.75rem;
+      font-size: 0.66rem;
+      line-height: 1.3;
+    }
+  }
+  /* pantallas bajas (celular apaisado): menos texto en vertical */
+  @media (max-height: 32rem) and (min-aspect-ratio: 9/10) {
+    :global(.h3d-3d) .h3d .h3d__desc {
+      font-size: 0.88rem;
+    }
+    :global(.h3d-3d) .h3d .h3d__serv {
+      display: none;
+    }
+  }
+</style>

@@ -1,0 +1,26 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import Icon from '../components/Icon.astro';
+---
+<Base title="Página no encontrada">
+  <PageHead
+    title="Esta página no existe"
+    crumbs={[{ label: 'Error 404' }]}
+    lede="La dirección que buscó no existe o cambió. Vuelva al inicio o escríbanos si buscaba algo en particular."
+  >
+    <div class="back">
+      <a class="btn btn--navy" href="/"><Icon name="arrow" /> Volver al inicio</a>
+      <a class="btn btn--outline" href="/servicios/">Ver servicios</a>
+    </div>
+  </PageHead>
+</Base>
+
+<style>
+  .back {
+    margin-top: 2rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+</style>

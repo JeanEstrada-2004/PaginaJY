@@ -1,0 +1,186 @@
+---
+import Icon from './Icon.astro';
+import { fotoProyecto, sectorDe, servicio, type ProyectoFicha } from '../data/catalogo';
+interface Props {
+  p: ProyectoFicha;
+  size?: 'lg' | 'md';
+  headingLevel?: 'h2' | 'h3';
+}
+const { p, size = 'md', headingLevel = 'h3' } = Astro.props;
+const H = headingLevel;
+const foto = fotoProyecto(p);
+const sector = sectorDe(p.sector);
+const titulo = p.destacado?.titulo ?? p.trabajos[0];
+const sistemas = p.sistemas.map((s) => servicio(s)!).slice(0, 3);
+---
+<a class:list={['card pc', `pc--${size}`]} href={`/proyectos/${p.slug}/`} data-sector={p.sector}>
+  <div class="pc__media">
+    <img src={foto.src} alt="" width="1600" height="1067" loading="lazy" decoding="async" />
+    <span class="pc__sector">{sector.nombre}</span>
+  </div>
+  <div class="pc__body">
+    <H class="pc__client">{p.cliente}</H>
+    <p class="pc__title">{titulo}</p>
+    {size === 'lg' && p.destacado && <p class="pc__ctx">{p.destacado.contexto}</p>}
+    <div class="pc__foot">
+      {p.lugar && <p class="pc__place"><Icon name="pin" class="i" /> {p.lugar}</p>}
+      {sistemas.length > 0 && (
+        <ul class="chips">
+          {sistemas.map((s) => <li class="chip">{s.codigo === 'CCTV' ? 'CCTV' : s.nombre.split(' · ')[0]}</li>)}
+        </ul>
+      )}
+    </div>
+    <span class="pc__go">Ver el caso <Icon name="arrow" class="ico" /></span>
+  </div>
+</a>
+
+<style>
+  .pc {
+    display: flex !important;
+    flex-direction: column;
+    overflow: hidden;
+    height: 100%;
+  }
+  .pc,
+  .pc:hover {
+    transform: perspective(1000px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  }
+  :global(.pointer-fx) .pc {
+    transition: border-color 0.25s, box-shadow 0.4s var(--ease-out);
+  }
+  .pc__media {
+    position: relative;
+    overflow: hidden;
+    background: var(--navy);
+  }
+  .pc__media img {
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    transform: translate3d(var(--ix, 0px), var(--iy, 0px), 0) scale(var(--is, 1));
+    transition: transform 0.6s var(--ease-out);
+  }
+  .pc:hover .pc__media img {
+    --is: 1.08;
+  }
+  /* los sistemas del proyecto se encienden uno tras otro */
+  .pc .chip {
+    transition: border-color 0.25s, color 0.25s;
+  }
+  .pc:hover .chip {
+    border-color: var(--orange);
+    color: var(--ink);
+  }
+  .pc:hover .chip:nth-child(2) {
+    transition-delay: 0.09s;
+  }
+  .pc:hover .chip:nth-child(3) {
+    transition-delay: 0.18s;
+  }
+  .pc__sector {
+    position: absolute;
+    left: 0.85rem;
+    top: 0.85rem;
+    padding: 0.3rem 0.6rem;
+    background: var(--white);
+    border-radius: var(--radius-sm);
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .pc__body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding: 1.25rem 1.25rem 1.35rem;
+    flex: 1;
+  }
+  .pc__client {
+    font-size: 1.15rem;
+    font-weight: 620;
+    letter-spacing: -0.012em;
+    line-height: 1.25;
+  }
+  .pc__title {
+    color: var(--ink-2);
+    font-size: 0.95rem;
+    line-height: 1.5;
+  }
+  .pc__foot {
+    margin-top: auto;
+    padding-top: 0.75rem;
+    display: grid;
+    gap: 0.6rem;
+  }
+  .pc__place {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.85rem;
+    color: var(--ink-3);
+  }
+  .pc__place :global(.i) {
+    width: 0.95rem;
+    height: 0.95rem;
+    color: var(--orange);
+  }
+  .pc__go {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin-top: 0.5rem;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--orange-strong);
+    transition: gap 0.3s var(--ease-out);
+  }
+  .pc:hover .pc__go {
+    gap: 0.7rem;
+  }
+  /* la señal sale de «Ver el caso» y recorre la tarjeta */
+  .pc__go::after {
+    content: '';
+    flex: 1;
+    height: 1.5px;
+    background: var(--orange);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.55s var(--ease-out);
+  }
+  .pc:hover .pc__go::after,
+  .pc:focus-visible .pc__go::after {
+    transform: scaleX(1);
+  }
+
+  .pc--lg .pc__client {
+    font-size: clamp(1.35rem, 1.1rem + 0.8vw, 1.8rem);
+  }
+  .pc--lg .pc__title {
+    font-size: 1.1rem;
+    color: var(--ink);
+    font-weight: 550;
+  }
+  .pc__ctx {
+    color: var(--ink-2);
+    font-size: 0.95rem;
+    margin-top: 0.25rem;
+  }
+  @media (min-width: 60.01rem) {
+    .pc--lg {
+      flex-direction: row;
+    }
+    .pc--lg .pc__media {
+      flex: 0 0 56%;
+      min-height: 25rem;
+    }
+    .pc--lg .pc__media img {
+      position: absolute;
+      inset: 0;
+      height: 100%;
+      aspect-ratio: auto;
+    }
+    .pc--lg .pc__body {
+      padding: 2rem;
+    }
+  }
+</style>

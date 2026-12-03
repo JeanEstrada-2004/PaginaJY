@@ -1,0 +1,89 @@
+---
+import Icon from './Icon.astro';
+import PartnerMarks from './PartnerMarks.astro';
+import { PARTNERS } from '../data/catalogo';
+---
+<section class="ps section" aria-labelledby="ps-title">
+  <div class="wrap">
+    <div class="sec-head">
+      <div>
+        <p class="ceja">Partners tecnológicos</p>
+        <h2 id="ps-title" class="t-h2 t-sec" data-wipe>Ingeniería con <span class="tono">respaldo de fábrica.</span></h2>
+      </div>
+      <div class="ps__side" data-rise>
+        <p class="lede">
+          Somos representantes oficiales de los fabricantes que instalamos y nuestro personal está certificado
+          por las marcas de cableado, fibra y energía más usadas en el país.
+        </p>
+        <a class="link-arrow" href="/partners/">Conocer el ecosistema <Icon name="arrow" class="ico" /></a>
+      </div>
+    </div>
+    <div class="ps__banda" data-rise>
+      <div class="ps__cab">
+        <h3 class="ps__h">Representaciones oficiales</h3>
+        <p class="ps__n"><strong class="num">{PARTNERS.representaciones.length}</strong> fabricantes y plataformas especializadas</p>
+      </div>
+      <PartnerMarks marcas={PARTNERS.representaciones} />
+    </div>
+    <div class="ps__banda ps__banda--cert" data-rise>
+      <div class="ps__cab">
+        <h3 class="ps__h">Certificaciones del personal</h3>
+        <p class="ps__n"><strong class="num">{PARTNERS.certificaciones.length}</strong> marcas de formación y certificación técnica</p>
+      </div>
+      <PartnerMarks marcas={PARTNERS.certificaciones} size="sm" />
+    </div>
+  </div>
+</section>
+
+<style>
+  .ps {
+    background: var(--paper);
+    border-top: 1px solid var(--line);
+  }
+  .ps__side {
+    display: grid;
+    gap: 1.25rem;
+    justify-items: start;
+  }
+  /* Dos bandas, como el prototipo: representaciones y certificaciones */
+  .ps__banda {
+    padding: clamp(1.25rem, 2.5vw, 2rem);
+    background: var(--white);
+    border-top: 3px solid var(--ink);
+    box-shadow: var(--shadow-1);
+  }
+  .ps__banda--cert {
+    margin-top: clamp(1rem, 2vw, 1.5rem);
+    display: grid;
+    grid-template-columns: minmax(13rem, 0.3fr) minmax(0, 1fr);
+    gap: 1.25rem clamp(1.5rem, 3vw, 3rem);
+    align-items: center;
+    background: #e9eef3;
+    border-top: 0;
+    box-shadow: none;
+  }
+  .ps__cab {
+    display: grid;
+    gap: 0.3rem;
+    margin-bottom: 1.25rem;
+  }
+  .ps__banda--cert .ps__cab {
+    margin-bottom: 0;
+  }
+  .ps__h {
+    font-size: 1.3rem;
+    letter-spacing: -0.015em;
+  }
+  .ps__n {
+    color: var(--ink-2);
+    font-size: 0.92rem;
+  }
+  .ps__n strong {
+    color: var(--ink);
+  }
+  @media (max-width: 56rem) {
+    .ps__banda--cert {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

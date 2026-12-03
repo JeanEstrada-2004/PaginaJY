@@ -1,0 +1,75 @@
+---
+// Trazas de circuito del logo: líneas paralelas con un quiebre a 45° que
+// terminan en nodos de anillo. Se dibujan al entrar en pantalla (data-trace).
+interface Props {
+  /** Número de trazas paralelas. */
+  lines?: number;
+  /** Dirección del quiebre. */
+  bend?: 'down' | 'up';
+  class?: string;
+  /** Tono sobre fondo azul. */
+  onNavy?: boolean;
+}
+const { lines = 3, bend = 'down', class: cls, onNavy = false } = Astro.props;
+const gap = 11;
+const H = 30 + gap * (lines - 1) + 26;
+const dy = bend === 'down' ? 22 : -22;
+const y0 = bend === 'down' ? 8 : H - 8 - 0;
+const traces = Array.from({ length: lines }, (_, i) => {
+  const y = bend === 'down' ? 8 + i * gap : H - 8 - i * gap;
+  const bx = 120 + (lines - 1 - i) * gap; // quiebre escalonado
+  const ex = 230 - i * 26;
+  return { d: `M0 ${y}H${bx}l22 ${dy}H${ex}`, cx: ex + 5, cy: y + dy, lime: i === 1 };
+});
+---
+<svg class:list={['trace', cls, { 'trace--navy': onNavy }]} viewBox={`0 0 240 ${H}`} aria-hidden="true" data-trace>
+  {traces.map((t) => (
+    <g>
+      <path d={t.d} pathLength="1" />
+      <circle cx={t.cx} cy={t.cy} r="4.2" pathLength="1" class:list={{ lime: t.lime }} />
+    </g>
+  ))}
+</svg>
+
+<style>
+  .trace {
+    width: 15rem;
+    height: auto;
+    overflow: visible;
+  }
+  .trace path,
+  .trace circle {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .trace circle {
+    stroke: var(--orange);
+    stroke-width: 2;
+    fill: var(--white);
+  }
+  .trace circle.lime {
+    stroke: var(--lime);
+  }
+  .trace--navy path {
+    stroke: var(--on-navy-2);
+  }
+  .trace--navy circle {
+    fill: var(--navy);
+  }
+  :global(.motion-ok) .trace[data-trace] path,
+  :global(.motion-ok) .trace[data-trace] circle {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+  }
+  :global(.motion-ok) .trace[data-trace].is-drawn path,
+  :global(.motion-ok) .trace[data-trace].is-drawn circle {
+    stroke-dashoffset: 0;
+    transition: stroke-dashoffset 1.1s var(--ease-out);
+  }
+  :global(.motion-ok) .trace[data-trace].is-drawn circle {
+    transition-delay: 0.55s;
+  }
+</style>

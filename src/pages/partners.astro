@@ -1,0 +1,171 @@
+---
+// Partners: el ecosistema tecnológico que respalda a J&Y.
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import PartnerMarks from '../components/PartnerMarks.astro';
+import Cta from '../components/Cta.astro';
+import { PARTNERS } from '../data/catalogo';
+
+const GRUPOS = [
+  { id: 'representaciones', t: 'Representantes oficiales', d: 'Fabricantes que nos eligieron como representantes en el Perú: garantía de fábrica, repuestos y soporte con respaldo oficial.', size: 'lg' as const },
+  { id: 'certificaciones', t: 'Personal certificado por', d: 'Nuestro equipo técnico está certificado por estos fabricantes de cableado, fibra, comunicaciones, detección y energía.', size: 'lg' as const },
+  { id: 'tecnologias', t: 'Plataformas de servidores y virtualización', d: 'Personal certificado para desplegar, migrar y respaldar servidores y máquinas virtuales.', size: 'sm' as const },
+  { id: 'aliados', t: 'Proyectos junto a', d: 'Empresas con las que hemos ejecutado proyectos de nuestro registro, como subcontratistas o en conjunto.', size: 'sm' as const },
+] as const;
+
+/* Diagrama del ecosistema: J&Y al centro y cuatro grupos conectados. */
+const C = { x: 200, y: 200 };
+const NODOS = [
+  { id: 'representaciones', x: 70, y: 78, label: 'Representaciones' },
+  { id: 'certificaciones', x: 330, y: 78, label: 'Certificaciones' },
+  { id: 'tecnologias', x: 70, y: 322, label: 'Plataformas' },
+  { id: 'aliados', x: 330, y: 322, label: 'Aliados' },
+].map((n) => {
+  const count = PARTNERS[n.id as keyof typeof PARTNERS].length;
+  const sx = n.x < C.x ? -1 : 1;
+  const sy = n.y < C.y ? -1 : 1;
+  const d = `M${C.x + sx * 34} ${C.y}H${C.x + sx * 70}l${sx * 40} ${sy * 40}V${n.y - sy * 30}l${sx * 20} ${sy * 20}`;
+  const sats = Array.from({ length: count }, (_, i) => {
+    const a = (Math.PI * 2 * i) / count - Math.PI / 2;
+    return { x: n.x + Math.cos(a) * 30, y: n.y + Math.sin(a) * 30 };
+  });
+  return { ...n, count, d, sats };
+});
+---
+<Base title="Partners" current="/partners/" description="Representaciones oficiales, certificaciones y plataformas que respaldan a J&Y Ingenieros Consultores.">
+  <PageHead
+    tone="navy"
+    title="Un ecosistema tecnológico detrás de cada instalación"
+    crumbs={[{ label: 'Partners' }]}
+    lede="Instalamos equipos de fabricantes que nos respaldan: somos sus representantes oficiales o nuestro personal está certificado por ellos. Eso se traduce en garantía de fábrica, repuestos y soporte."
+  >
+    <svg slot="aside" class="eco" viewBox="0 0 400 400" role="img" aria-label="J&Y al centro de cuatro grupos: representaciones, certificaciones, plataformas y aliados" data-trace>
+      {NODOS.map((n) => (
+        <g class="eco__g">
+          <path class="eco__wire" d={n.d} pathLength="1" />
+          {n.sats.map((s) => <circle class="eco__sat" cx={s.x} cy={s.y} r="4" />)}
+          <circle class="eco__node" cx={n.x} cy={n.y} r="14" pathLength="1" />
+          <text class="eco__label" x={n.x} y={n.y + (n.y < C.y ? -46 : 56)} text-anchor="middle">{n.label}</text>
+          <text class="eco__count" x={n.x} y={n.y + 5} text-anchor="middle">{n.count}</text>
+        </g>
+      ))}
+      <circle class="eco__core" cx={C.x} cy={C.y} r="34" />
+      <text class="eco__core-t" x={C.x} y={C.y + 7} text-anchor="middle">J&amp;Y</text>
+    </svg>
+  </PageHead>
+
+  {GRUPOS.map((g, i) => (
+    <section class:list={['grp section', { paper: i % 2 === 1 }]} aria-labelledby={`g-${g.id}`}>
+      <div class="wrap grp__grid">
+        <header class="grp__head">
+          <h2 id={`g-${g.id}`} class="t-h2 grp__title" data-wipe>{g.t}</h2>
+          <p class="grp__d">{g.d}</p>
+        </header>
+        <div data-rise>
+          <PartnerMarks marcas={PARTNERS[g.id]} size={g.size} linked={g.id !== 'aliados'} />
+        </div>
+      </div>
+    </section>
+  ))}
+
+  <section class="note-sec">
+    <p class="wrap small note">
+      Las marcas se muestran como texto. Los logotipos de fabricantes y clientes se incorporarán cuando la
+      empresa confirme los permisos de uso.
+    </p>
+  </section>
+
+  <Cta title="¿Busca un instalador autorizado?" text="Si su proyecto especifica una de estas marcas, escríbanos: le confirmamos el respaldo del fabricante y coordinamos una visita técnica." />
+</Base>
+
+<style>
+  .eco {
+    width: min(100%, 26rem);
+    justify-self: center;
+    overflow: visible;
+  }
+  .eco__wire {
+    fill: none;
+    stroke: var(--on-navy-2);
+    stroke-width: 1.5;
+  }
+  .eco__sat {
+    fill: var(--navy);
+    stroke: var(--on-navy-2);
+    stroke-width: 1.5;
+  }
+  .eco__node {
+    fill: var(--navy);
+    stroke: var(--orange-on-navy);
+    stroke-width: 2.5;
+  }
+  .eco__count {
+    fill: var(--on-navy);
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .eco__label {
+    fill: var(--on-navy);
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .eco__core {
+    fill: var(--orange-strong);
+  }
+  .eco__core-t {
+    fill: var(--white);
+    font-size: 20px;
+    font-weight: 700;
+  }
+  :global(.motion-ok) .eco[data-trace] .eco__wire,
+  :global(.motion-ok) .eco[data-trace] .eco__node {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+  }
+  :global(.motion-ok) .eco[data-trace].is-drawn .eco__wire,
+  :global(.motion-ok) .eco[data-trace].is-drawn .eco__node {
+    stroke-dashoffset: 0;
+    transition: stroke-dashoffset 1.2s var(--ease-out);
+  }
+  :global(.motion-ok) .eco[data-trace] .eco__sat {
+    opacity: 0;
+    transition: opacity 0.6s 0.9s;
+  }
+  :global(.motion-ok) .eco[data-trace].is-drawn .eco__sat {
+    opacity: 1;
+  }
+
+  .grp__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.3fr);
+    gap: clamp(2rem, 5vw, 5rem);
+    align-items: start;
+  }
+  .grp__head {
+    position: sticky;
+    top: calc(var(--header-h) + 2rem);
+  }
+  .grp__title {
+    font-size: clamp(1.7rem, 1.2rem + 1.8vw, 2.7rem);
+  }
+  .grp__d {
+    margin-top: 1rem;
+    color: var(--ink-2);
+    max-width: 30rem;
+  }
+  .note-sec {
+    padding-block: 1.5rem;
+    border-top: 1px solid var(--line);
+  }
+  .note {
+    color: var(--ink-3);
+  }
+  @media (max-width: 60rem) {
+    .grp__grid {
+      grid-template-columns: 1fr;
+    }
+    .grp__head {
+      position: static;
+    }
+  }
+</style>

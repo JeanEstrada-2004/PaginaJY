@@ -1,0 +1,421 @@
+---
+// Ficha de servicio: una sola plantilla para todos los servicios. Las secciones
+// que dependen de la ficha ampliada (soluciones, componentes, marcas) aparecen
+// solo cuando ese contenido existe; nunca se rellenan con texto inventado.
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import Process from '../../components/Process.astro';
+import ProjectCard from '../../components/ProjectCard.astro';
+import PartnerMarks from '../../components/PartnerMarks.astro';
+import SignalChain from '../../components/SignalChain.astro';
+import Cta from '../../components/Cta.astro';
+import { waLink, SECTORES } from '../../data/site';
+import { SERVICIOS, AREAS, resumenDe, proyectosDe, servicio, marca, minus, type Servicio } from '../../data/catalogo';
+
+export function getStaticPaths() {
+  return SERVICIOS.map((s) => ({ params: { slug: s.slug }, props: { s } }));
+}
+interface Props {
+  s: Servicio;
+}
+const { s } = Astro.props;
+const area = AREAS.find((a) => a.id === s.linea);
+const areaNombre = area?.nombre ?? 'Soluciones adicionales';
+const f = s.ficha;
+const resumen = resumenDe(s);
+const proyectos = proyectosDe(s.slug);
+const sectores = SECTORES.filter((sec) => proyectos.some((p) => p.sector === sec.id));
+const integra = s.integra.map((x) => servicio(x)).filter((x): x is Servicio => !!x);
+const marcas = (f?.marcas ?? []).map((m) => marca(m) ?? { nombre: m, rol: '' });
+const corto = s.nombre.split(' · ')[0];
+const wa = `Hola, quisiera información sobre ${minus(corto)}.`;
+---
+<Base title={s.nombre} current="/servicios/" description={`${s.nombre}: ${resumen}`.slice(0, 158)}>
+  <!-- 1. Portada de la ficha -->
+  <section class="sh">
+    <div class="wrap sh__grid">
+      <div class="sh__text">
+        <nav aria-label="Ruta">
+          <ol class="crumbs">
+            <li><a href="/">Inicio</a></li>
+            <li><a href="/servicios/">Servicios</a></li>
+            <li><a href={area ? `/servicios/#${area.id}` : '/servicios/'}>{areaNombre}</a></li>
+          </ol>
+        </nav>
+        <h1 class="t-display sh__title" data-wipe>{s.nombre}</h1>
+        <p class="lede sh__lede" data-rise>{resumen}</p>
+        <div class="sh__actions" data-rise>
+          <a class="btn" href={waLink(wa)} target="_blank" rel="noopener"><Icon name="whatsapp" /> Consultar por WhatsApp</a>
+          {proyectos.length > 0 && <a class="btn btn--outline" href="#proyectos">Ver proyectos <Icon name="arrow" /></a>}
+        </div>
+      </div>
+      <figure class="sh__media" data-depth>
+        <img src={s.foto} alt={s.fotoAlt} width="1600" height="1200" loading="eager" />
+        <figcaption class="sh__tag"><span class="tag is-live"><b class="tag__code">{s.codigo}-01</b><span class="tag__name">{s.nombre.split(' · ')[0]}</span></span></figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 2. Qué es y qué resuelve -->
+  <section class="what section">
+    <div class="wrap what__grid">
+      <div>
+        <h2 class="what__h">Qué es</h2>
+        <p class="what__big" data-rise>{f?.intro ?? resumen}</p>
+      </div>
+      <div>
+        <h2 class="what__h">Qué resuelve</h2>
+        <p class="what__p" data-rise>{f?.problema ?? area?.resumen}</p>
+        {sectores.length > 0 && (
+          <p class="what__note" data-rise>
+            Lo hemos instalado para clientes de {sectores.map((x) => x.nombre.toLowerCase()).join(', ')}.
+          </p>
+        )}
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. Soluciones que implementamos -->
+  {f?.soluciones && (
+    <section class="sol section paper" aria-labelledby="sol-t">
+      <div class="wrap">
+        <h2 id="sol-t" class="t-h2 sol__title" data-wipe>Soluciones que implementamos</h2>
+        <ol class="sol__list">
+          {f.soluciones.map((x) => (
+            <li class="sol__item" data-rise>
+              <span class="node" aria-hidden="true"></span>
+              <h3 class="sol__t">{x.t}</h3>
+              <p class="sol__d">{x.d}</p>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  )}
+
+  <!-- 4. Componentes de la solución -->
+  {(f?.cadena || f?.componentes) && (
+    <section class="comp section" aria-labelledby="comp-t">
+      <div class="wrap">
+        <div class="sec-head">
+          <h2 id="comp-t" class="t-h2" data-wipe>Cómo se compone</h2>
+          <p class="lede" data-rise>Cada sistema es una cadena: si un tramo falla, falla todo. Por eso diseñamos, instalamos y probamos la cadena completa.</p>
+        </div>
+        {f.cadena && <SignalChain nodes={f.cadena} />}
+        {f.componentes && (
+          <dl class="comp__list">
+            {f.componentes.map((c) => (
+              <div class="comp__item" data-rise>
+                <dt>{c.t}</dt>
+                <dd>{c.d}</dd>
+              </div>
+            ))}
+          </dl>
+        )}
+      </div>
+    </section>
+  )}
+
+  <!-- 5. Aplicaciones -->
+  {f?.aplicaciones && (
+    <section class="apps section navy" data-fondo="circuito" aria-labelledby="apps-t">
+      <div class="wrap apps__grid">
+        <h2 id="apps-t" class="t-h2 apps__title" data-wipe>Dónde se aplica</h2>
+        <ul class="apps__list">
+          {f.aplicaciones.map((a) => (
+            <li data-rise><span class="node" aria-hidden="true"></span> {a}</li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )}
+
+  <!-- 6. Proceso -->
+  <Process />
+
+  <!-- 7. Partners relacionados -->
+  {marcas.length > 0 && (
+    <section class="brands section paper" aria-labelledby="brands-t">
+      <div class="wrap">
+        <div class="sec-head">
+          <h2 id="brands-t" class="t-h2" data-wipe>Respaldo de fábrica</h2>
+          <p class="lede" data-rise>Marcas relacionadas con esta solución de las que somos representantes oficiales o en las que nuestro personal está certificado.</p>
+        </div>
+        <PartnerMarks marcas={marcas} linked={false} />
+      </div>
+    </section>
+  )}
+
+  <!-- 8. Proyectos relacionados -->
+  {proyectos.length > 0 && (
+    <section class="rel section" id="proyectos" aria-labelledby="rel-t">
+      <div class="wrap">
+        <div class="sec-head">
+          <h2 id="rel-t" class="t-h2" data-wipe>Dónde lo hemos instalado</h2>
+          <p class="lede" data-rise>
+            {proyectos.length} {proyectos.length === 1 ? 'cliente' : 'clientes'} de nuestro registro con trabajos de {minus(corto)}.
+          </p>
+        </div>
+        <div class="rel__grid">
+          {proyectos.slice(0, 6).map((p) => <div data-rise><ProjectCard p={p} /></div>)}
+        </div>
+        {proyectos.length > 6 && (
+          <p class="rel__more"><a class="link-arrow" href="/proyectos/">Ver el registro completo <Icon name="arrow" class="ico" /></a></p>
+        )}
+      </div>
+    </section>
+  )}
+
+  <!-- 9. Se integra con -->
+  {integra.length > 0 && (
+    <section class="int section paper" aria-labelledby="int-t">
+      <div class="wrap int__grid">
+        <div>
+          <h2 id="int-t" class="t-h2" data-wipe>Se integra con</h2>
+          <p class="lede int__lede" data-rise>En un mismo edificio, los sistemas comparten red, energía y supervisión. Los diseñamos para que funcionen juntos.</p>
+        </div>
+        <ul class="int__list">
+          {integra.map((x) => (
+            <li data-rise>
+              <a class="int__item" href={`/servicios/${x.slug}/`}>
+                <span class="int__code">{x.codigo}</span>
+                <span class="int__name">{x.nombre}</span>
+                <Icon name="arrow" class="ico" />
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )}
+
+  <Cta title={`¿Necesita ${minus(corto)}?`} wa={wa} />
+</Base>
+
+<style>
+  /* 1. Portada */
+  .sh {
+    padding-block: clamp(2.5rem, 1.5rem + 4vw, 5rem) clamp(3rem, 2rem + 4vw, 6rem);
+    background: var(--white);
+    border-bottom: 1px solid var(--line);
+  }
+  .sh__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: clamp(2rem, 5vw, 5rem);
+    align-items: end;
+  }
+  .sh__title {
+    margin-top: 1.25rem;
+    font-size: clamp(2.4rem, 1.4rem + 3.4vw, 4.4rem);
+  }
+  .sh__lede {
+    margin-top: 1.25rem;
+  }
+  .sh__actions {
+    margin-top: 2rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+  .sh__media {
+    position: relative;
+    margin: 0;
+    overflow: hidden;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-2);
+  }
+  .sh__media img {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+  }
+  .sh__tag {
+    position: absolute;
+    left: 1rem;
+    bottom: 1rem;
+  }
+
+  /* 2. Qué es */
+  .what__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    gap: clamp(2rem, 6vw, 6rem);
+  }
+  .what__h {
+    font-size: 0.95rem;
+    font-weight: 600;
+    letter-spacing: 0;
+    color: var(--orange-strong);
+    margin-bottom: 1rem;
+  }
+  .what__big {
+    font-size: clamp(1.3rem, 1.05rem + 0.9vw, 1.85rem);
+    line-height: 1.4;
+    letter-spacing: -0.012em;
+    font-weight: 450;
+    max-width: 38ch;
+  }
+  .what__p {
+    color: var(--ink-2);
+    font-size: 1.05rem;
+  }
+  .what__note {
+    margin-top: 1.25rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--line);
+    color: var(--ink-2);
+    font-size: 0.95rem;
+  }
+
+  /* 3. Soluciones */
+  .sol__title {
+    margin-bottom: clamp(2rem, 3vw, 3rem);
+  }
+  .sol__list {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 clamp(2rem, 5vw, 5rem);
+  }
+  .sol__item {
+    position: relative;
+    padding: 1.5rem 0 1.5rem 2rem;
+    border-top: 1px solid var(--line-strong);
+  }
+  .sol__item .node {
+    position: absolute;
+    left: 0;
+    top: 1.85rem;
+    background: var(--paper);
+  }
+  .sol__t {
+    font-size: var(--t-h3);
+    margin-bottom: 0.5rem;
+  }
+  .sol__d {
+    color: var(--ink-2);
+  }
+
+  /* 4. Componentes */
+  .comp__list {
+    margin: clamp(2.5rem, 4vw, 4rem) 0 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+    gap: 1rem;
+  }
+  .comp__item {
+    padding: 1.25rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--white);
+  }
+  .comp__item dt {
+    font-weight: 650;
+    margin-bottom: 0.35rem;
+  }
+  .comp__item dd {
+    margin: 0;
+    font-size: 0.92rem;
+    color: var(--ink-2);
+  }
+
+  /* 5. Aplicaciones */
+  .apps__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    gap: clamp(2rem, 5vw, 5rem);
+    align-items: start;
+  }
+  .apps__title {
+    color: var(--on-navy);
+  }
+  .apps__list {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 2rem;
+  }
+  .apps__list li {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 1rem 0;
+    border-bottom: 1px solid var(--line-navy);
+    font-size: 1.1rem;
+    font-weight: 550;
+  }
+
+  /* 8. Proyectos */
+  .rel__grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.25rem;
+  }
+  .rel__more {
+    margin-top: 2rem;
+  }
+
+  /* 9. Integra */
+  .int__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    gap: clamp(2rem, 5vw, 5rem);
+    align-items: start;
+  }
+  .int__lede {
+    margin-top: 1.25rem;
+  }
+  .int__list {
+    list-style: none;
+    display: grid;
+    gap: 0.5rem;
+  }
+  .int__item {
+    display: grid;
+    grid-template-columns: 3.75rem 1fr auto;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.9rem 1.1rem;
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    text-decoration: none;
+    transition: border-color 0.25s, transform 0.35s var(--ease-out);
+  }
+  .int__item:hover {
+    border-color: var(--orange);
+    transform: translateX(4px);
+  }
+  .int__code {
+    font-family: var(--f-code);
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--ink-3);
+  }
+  .int__name {
+    font-weight: 600;
+  }
+
+  @media (max-width: 60rem) {
+    .sh__grid,
+    .what__grid,
+    .apps__grid,
+    .int__grid {
+      grid-template-columns: 1fr;
+    }
+    .sh {
+      background: var(--white);
+    }
+    .rel__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 40rem) {
+    .sol__list,
+    .apps__list,
+    .rel__grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

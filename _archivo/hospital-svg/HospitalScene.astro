@@ -1,0 +1,410 @@
+---
+// Corte 2.5D de un hospital (proyección oblicua: el muro frontal se retira y se
+// ve el interior con profundidad). Estructura fija + una capa por sistema.
+// Cada trazo de sistema lleva pathLength="1" para dibujarse con el scroll.
+const DX = 70;
+const DY = -42;
+const f2 = (n: number) => Math.round(n * 10) / 10;
+/** Punto en el plano frontal (f=0) o hacia el fondo (f=1). */
+const P = (x: number, y: number, f = 0) => `${f2(x + DX * f)} ${f2(y + DY * f)}`;
+const poly = (...pts: string[]) => `M${pts.join('L')}Z`;
+const line = (...pts: string[]) => `M${pts.join('L')}`;
+
+const X0 = 110;
+const X1 = 830;
+const RISER = 720; // montante vertical a la derecha
+type Level = { id: string; nombre: string; floor: number; ceil: number; rooms: number[]; names: string[] };
+const LEVELS: Level[] = [
+  { id: 'p3', nombre: 'Piso 3', floor: 280, ceil: 168, rooms: [X0, 330, 560, RISER, X1], names: ['UCI', 'Quirófano', 'Pasillo', 'Montante'] },
+  { id: 'p2', nombre: 'Piso 2', floor: 400, ceil: 288, rooms: [X0, 300, 490, RISER, X1], names: ['Habitación', 'Habitación', 'Enfermería', 'Montante'] },
+  { id: 'p1', nombre: 'Piso 1', floor: 520, ceil: 408, rooms: [X0, 300, 560, RISER, X1], names: ['Ingreso', 'Emergencia', 'Pasillo', 'Montante'] },
+  { id: 'b', nombre: 'Sótano', floor: 610, ceil: 528, rooms: [X0, 380, 600, RISER, X1], names: ['Centro de datos', 'Energía y BMS', 'Gases', 'Montante'] },
+];
+const SLABS = [160, 280, 400, 520];
+const lv = (id: string) => LEVELS.find((l) => l.id === id)!;
+
+/* ---------- Piezas de equipamiento ---------- */
+/** Caja apoyada en el piso: x, ancho, alto, profundidad desde f0 hasta f1. */
+const box = (x: number, w: number, h: number, floor: number, fa: number, fb: number) => [
+  poly(P(x, floor - h, fa), P(x + w, floor - h, fa), P(x + w, floor, fa), P(x, floor, fa)),
+  poly(P(x, floor - h, fa), P(x + w, floor - h, fa), P(x + w, floor - h, fb), P(x, floor - h, fb)),
+  poly(P(x + w, floor - h, fa), P(x + w, floor - h, fb), P(x + w, floor, fb), P(x + w, floor, fa)),
+];
+const rack = (x: number, floor: number) => [
+  ...box(x, 30, 62, floor, 0.62, 0.86),
+  line(P(x + 5, floor - 50, 0.62), P(x + 25, floor - 50, 0.62)),
+  line(P(x + 5, floor - 38, 0.62), P(x + 25, floor - 38, 0.62)),
+  line(P(x + 5, floor - 26, 0.62), P(x + 25, floor - 26, 0.62)),
+  line(P(x + 5, floor - 14, 0.62), P(x + 25, floor - 14, 0.62)),
+];
+const bed = (x: number, floor: number) => [
+  ...box(x, 58, 13, floor, 0.3, 0.82),
+  poly(P(x, floor - 13, 0.82), P(x + 58, floor - 13, 0.82), P(x + 58, floor - 34, 0.82), P(x, floor - 34, 0.82)),
+];
+/** Cámara colgada del techo (f = profundidad), mirando a la derecha o a la izquierda. */
+const cam = (x: number, ceil: number, f: number, flip = false) => {
+  const s = flip ? -1 : 1;
+  const [a, b] = P(x, ceil, f).split(' ').map(Number);
+  return `M${a} ${b}v7M${a - 3 * s} ${b + 7}h${16 * s}l${5 * s} 4v5h${-21 * s}z`;
+};
+const fov = (x: number, ceil: number, floor: number, f: number, flip = false) => {
+  const s = flip ? -1 : 1;
+  const [a, b] = P(x, ceil, f).split(' ').map(Number);
+  return `M${a + 18 * s} ${b + 12}L${a + 95 * s} ${floor + DY * f - 2}L${a + 38 * s} ${floor + DY * f - 2}Z`;
+};
+const clock = (x: number, y: number) => {
+  const [a, b] = P(x, y, 1).split(' ').map(Number);
+  return { c: [a, b], hands: `M${a} ${b}v-6M${a} ${b}h5` };
+};
+const speaker = (x: number, ceil: number, f = 0.5) => {
+  const [a, b] = P(x, ceil, f).split(' ').map(Number);
+  return `M${a - 8} ${b + 1}h16l-4 8h-8z`;
+};
+const detector = (x: number, ceil: number, f = 0.5) => P(x, ceil + 3, f).split(' ').map(Number);
+/** Puerta en un tabique perpendicular (plano x constante). */
+const door = (x: number, floor: number) =>
+  poly(P(x, floor, 0.22), P(x, floor, 0.52), P(x, floor - 72, 0.52), P(x, floor - 72, 0.22));
+const reader = (x: number, floor: number) =>
+  poly(P(x, floor - 50, 0.6), P(x, floor - 50, 0.66), P(x, floor - 36, 0.66), P(x, floor - 36, 0.6));
+
+const b = lv('b');
+const p1 = lv('p1');
+const p2 = lv('p2');
+const p3 = lv('p3');
+const RX = 770; // eje del montante
+
+/* ---------- Capas por sistema ---------- */
+const SYS: Record<string, { paths: string[]; circles?: { c: number[]; r: number }[]; dash?: string[] }> = {
+  datacenter: {
+    paths: [...rack(140, b.floor), ...rack(180, b.floor), ...rack(220, b.floor), ...rack(260, b.floor), ...box(316, 34, 38, b.floor, 0.55, 0.8)],
+    circles: [138, 178, 218, 258].map((x) => ({ c: P(x + 24, b.floor - 56, 0.62).split(' ').map(Number), r: 1.8 })),
+  },
+  cableado: {
+    paths: [
+      line(P(RX, b.floor, 0.5), P(RX, SLABS[0] - 4, 0.5)),
+      line(P(RX + 12, b.floor, 0.5), P(RX + 12, SLABS[0] - 4, 0.5)),
+      ...LEVELS.map((l) => line(P(RX, l.ceil + 11, 0.5), P(X0 + 22, l.ceil + 11, 0.5))),
+      ...LEVELS.flatMap((l) => l.rooms.slice(0, 3).map((x) => line(P(x + 40, l.ceil + 11, 0.5), P(x + 40, l.ceil + 11, 1), P(x + 40, l.floor - 26, 1)))),
+      line(P(170, b.floor - 62, 0.74), P(170, b.ceil + 11, 0.5)),
+      // radioenlace en la azotea
+      line(P(RX + 6, SLABS[0] - 4, 0.5), P(RX + 6, SLABS[0] - 40, 0.5)),
+      `M${P(RX - 6, SLABS[0] - 46, 0.5)}q12 -10 24 0`,
+    ],
+  },
+  cctv: {
+    paths: [
+      cam(330, p1.ceil, 0.12, true),
+      cam(540, p1.ceil, 0.12, true),
+      cam(700, p1.ceil, 0.12, true),
+      cam(700, p2.ceil, 0.12, true),
+      cam(700, p3.ceil, 0.12, true),
+      cam(360, b.ceil, 0.12, true),
+      cam(96, p1.ceil + 30, 0, false),
+    ],
+    dash: [fov(330, p1.ceil, p1.floor, 0.12, true), fov(700, p2.ceil, p2.floor, 0.12, true), fov(700, p3.ceil, p3.floor, 0.12, true), fov(360, b.ceil, b.floor, 0.12, true)],
+  },
+  accesos: {
+    paths: [reader(380, b.floor), reader(330, p3.floor), reader(560, p1.floor), reader(X0, p1.floor), reader(RISER, b.floor)],
+  },
+  enfermeras: {
+    paths: [
+      ...bed(140, p2.floor),
+      ...bed(330, p2.floor),
+      ...bed(140, p3.floor),
+      ...bed(230, p3.floor),
+      ...box(560, 96, 26, p2.floor, 0.28, 0.52),
+      poly(P(590, p2.floor - 26, 0.4), P(626, p2.floor - 26, 0.4), P(626, p2.floor - 46, 0.4), P(590, p2.floor - 46, 0.4)),
+      // lámparas de pasillo sobre las puertas
+      poly(P(300, p2.ceil + 8, 0.36), P(300, p2.ceil + 8, 0.46), P(300, p2.ceil + 16, 0.46), P(300, p2.ceil + 16, 0.36)),
+      poly(P(490, p2.ceil + 8, 0.36), P(490, p2.ceil + 8, 0.46), P(490, p2.ceil + 16, 0.46), P(490, p2.ceil + 16, 0.36)),
+    ],
+    circles: [
+      { c: P(169, p2.floor - 52, 1).split(' ').map(Number), r: 4 },
+      { c: P(359, p2.floor - 52, 1).split(' ').map(Number), r: 4 },
+      { c: P(169, p3.floor - 52, 1).split(' ').map(Number), r: 4 },
+      { c: P(259, p3.floor - 52, 1).split(' ').map(Number), r: 4 },
+    ],
+    dash: [line(P(169, p2.floor - 62, 1), P(608, p2.floor - 62, 1), P(608, p2.floor - 46, 0.4)), line(P(169, p3.floor - 62, 1), P(RX - 70, p3.floor - 62, 1))],
+  },
+  relojes: {
+    paths: [clock(430, p1.floor - 78).hands, clock(640, p2.floor - 82).hands, clock(445, p3.floor - 80).hands, clock(250, p3.floor - 82).hands, clock(560, b.floor - 56).hands],
+    circles: [
+      { c: clock(430, p1.floor - 78).c, r: 9 },
+      { c: clock(640, p2.floor - 82).c, r: 9 },
+      { c: clock(445, p3.floor - 80).c, r: 9 },
+      { c: clock(250, p3.floor - 82).c, r: 9 },
+      { c: clock(560, b.floor - 56).c, r: 9 },
+    ],
+  },
+  bms: {
+    paths: [
+      ...box(410, 110, 22, b.floor, 0.5, 0.72),
+      poly(P(420, b.floor - 40, 1), P(452, b.floor - 40, 1), P(452, b.floor - 62, 1), P(420, b.floor - 62, 1)),
+      poly(P(458, b.floor - 40, 1), P(490, b.floor - 40, 1), P(490, b.floor - 62, 1), P(458, b.floor - 62, 1)),
+    ],
+    dash: [line(P(520, b.floor - 22, 0.6), P(RX - 16, b.floor - 22, 0.6), P(RX - 16, SLABS[0] + 20, 0.6)), ...LEVELS.slice(0, 3).map((l) => line(P(RX - 16, l.floor - 30, 0.6), P(RX - 36, l.floor - 30, 0.6)))],
+  },
+  incendios: {
+    paths: [],
+    circles: LEVELS.flatMap((l) => l.rooms.slice(0, 3).map((x, i) => ({ c: detector((x + l.rooms[i + 1]) / 2, l.ceil), r: 4 }))),
+  },
+  sonido: {
+    paths: [speaker(640, p1.ceil), speaker(640, p2.ceil + 0), speaker(640, p3.ceil), speaker(420, p1.ceil), speaker(205, p1.ceil)],
+  },
+  gases: {
+    paths: [
+      ...[620, 646, 672].flatMap((x) => box(x, 18, 58, b.floor, 0.58, 0.7)),
+      line(P(752, b.floor - 60, 0.62), P(752, p3.floor - 56, 0.62)),
+      line(P(752, p2.floor - 44, 0.62), P(752, p2.floor - 44, 1), P(140, p2.floor - 44, 1)),
+      line(P(752, p3.floor - 44, 0.62), P(752, p3.floor - 44, 1), P(140, p3.floor - 44, 1)),
+    ],
+  },
+};
+
+/** Etiquetas de cada paso: punto señalado (x, y) y esquina de la etiqueta (tx, ty), en unidades del viewBox. */
+const W = 1000;
+const H = 700;
+const TAGS = [
+  { id: 'datacenter', codigo: 'DC-01', nombre: 'Centro de datos', at: P(230, b.floor - 62, 0.74), t: [120, 652] },
+  { id: 'cableado', codigo: 'FO-12', nombre: 'Fibra y cableado', at: P(RX, 210, 0.5), t: [560, 34] },
+  { id: 'cctv', codigo: 'CCTV-01', nombre: 'Videovigilancia', at: P(540, p1.ceil + 8, 0.12), t: [320, 452] },
+  { id: 'accesos', codigo: 'ACC-01', nombre: 'Control de accesos', at: P(380, b.floor - 43, 0.63), t: [400, 652] },
+  { id: 'enfermeras', codigo: 'LLE-01', nombre: 'Llamado de enfermeras', at: P(608, p2.floor - 40, 0.4), t: [470, 300] },
+  { id: 'relojes', codigo: 'REL-01', nombre: 'Relojes sincronizados', at: P(445, p3.floor - 80, 1), t: [330, 96] },
+  { id: 'bms', codigo: 'BMS-01', nombre: 'Gestión del edificio', at: P(465, b.floor - 52, 1), t: [640, 652] },
+].map((t) => {
+  const [x, y] = t.at.split(' ').map(Number);
+  return { ...t, x: (x / W) * 100, y: (y / H) * 100, tx: (t.t[0] / W) * 100, ty: (t.t[1] / H) * 100 };
+});
+---
+<div class="hs" data-scene>
+  <svg class="hs__svg" viewBox={`0 0 ${W} ${H}`} role="img" aria-labelledby="hs-t hs-d">
+    <title id="hs-t">Corte de un hospital con los sistemas que integra J&Y</title>
+    <desc id="hs-d">Sótano con centro de datos, energía y gases; piso 1 con ingreso y emergencia; piso 2 con hospitalización; piso 3 con UCI y quirófano. Fibra, CCTV, control de accesos, llamado de enfermeras, relojes, BMS, detección de incendios, sonorización y gases medicinales.</desc>
+    <defs>
+      <pattern id="hs-earth" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+        <path d="M0 0V10" />
+      </pattern>
+    </defs>
+
+    <!-- Terreno -->
+    <g class="hs__earth">
+      <path d={poly('30 520', `${X0} 520`, `${X0} 640`, '30 640')} fill="url(#hs-earth)" />
+      <path d={poly(`${X1 + DX} ${520 + DY}`, `990 ${520 + DY}`, '990 640', `${X1} 640`, `${X1} 520`)} fill="url(#hs-earth)" />
+      <path class="hs__ground" d={`M20 520H${X0}M${X1} 520L${X1 + DX} ${520 + DY}H995`} />
+    </g>
+
+    <!-- Estructura: muros de fondo, pisos, tabiques y losas -->
+    <g class="hs__struct">
+      {LEVELS.map((l) => (
+        <g>
+          <path class="hs__wall" d={poly(P(X0, l.ceil, 1), P(X1, l.ceil, 1), P(X1, l.floor, 1), P(X0, l.floor, 1))} />
+          <path class="hs__floor" d={poly(P(X0, l.floor), P(X1, l.floor), P(X1, l.floor, 1), P(X0, l.floor, 1))} />
+          {l.rooms.map((x) => (
+            <path class:list={['hs__part', { 'hs__part--side': x === X0 || x === X1 }]} d={poly(P(x, l.floor), P(x, l.floor, 1), P(x, l.ceil, 1), P(x, l.ceil))} />
+          ))}
+          {l.rooms.slice(1, 4).map((x) => <path class="hs__door" d={door(x, l.floor)} />)}
+          {l.names.map((n, i) => (i < 3 || l.id === 'p2') && (
+            <text class="hs__room" x={f2(l.rooms[i] + 44 + DX * 0.1)} y={f2(l.floor - 7 + DY * 0.1)}>{n}</text>
+          ))}
+          <text class="hs__level" x={X0 - 14} y={l.floor - 10} text-anchor="end">{l.nombre}</text>
+        </g>
+      ))}
+      <path class="hs__door" d={door(X0, p1.floor)} />
+      {SLABS.map((y) => (
+        <g class="hs__slab">
+          <path d={poly(`${X0 - 6} ${y - 8}`, `${X1 + 6} ${y - 8}`, `${X1 + 6} ${y}`, `${X0 - 6} ${y}`)} />
+          <path d={poly(`${X1 + 6} ${y - 8}`, `${X1 + 6 + DX} ${y - 8 + DY}`, `${X1 + 6 + DX} ${y + DY}`, `${X1 + 6} ${y}`)} />
+        </g>
+      ))}
+      <path class="hs__roof" d={poly(`${X0 - 6} 152`, `${X1 + 6} 152`, `${X1 + 6 + DX} ${152 + DY}`, `${X0 - 6 + DX} ${152 + DY}`)} />
+      <path class="hs__base" d={poly(`${X0} ${b.floor}`, `${X1} ${b.floor}`, `${X1} ${b.floor + 8}`, `${X0} ${b.floor + 8}`)} />
+    </g>
+
+    <!-- Sistemas -->
+    {Object.entries(SYS).map(([id, s]) => (
+      <g class="sys" data-sys={id}>
+        {s.dash?.map((d) => <path class="sys__dash" d={d} pathLength="1" />)}
+        {s.paths.map((d) => <path d={d} pathLength="1" />)}
+        {s.circles?.map((c) => <circle cx={c.c[0]} cy={c.c[1]} r={c.r} pathLength="1" />)}
+      </g>
+    ))}
+  </svg>
+
+  <svg class="hs__leaders" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+    {TAGS.map((t) => <line x1={t.x} y1={t.y} x2={t.tx + 1} y2={t.ty + 2.4} data-scene-line={t.id} />)}
+  </svg>
+  <ul class="hs__tags" aria-hidden="true">
+    {TAGS.map((t) => (
+      <li class="hs__tagitem" data-scene-tag={t.id}>
+        <span class="hs__dot" style={`left:${t.x}%;top:${t.y}%`}></span>
+        <span class="tag hs__tag" style={`left:${t.tx}%;top:${t.ty}%`}><b class="tag__code">{t.codigo}</b><span class="tag__name">{t.nombre}</span></span>
+      </li>
+    ))}
+  </ul>
+</div>
+
+<style>
+  .hs {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1000 / 700;
+  }
+  .hs__svg,
+  .hs__leaders {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+  .hs path,
+  .hs circle {
+    stroke-linejoin: round;
+    stroke-linecap: round;
+  }
+
+  /* Terreno */
+  .hs__earth path {
+    stroke: none;
+  }
+  .hs pattern path {
+    stroke: rgba(169, 183, 204, 0.16);
+    stroke-width: 1;
+  }
+  .hs__ground {
+    fill: none;
+    stroke: rgba(169, 183, 204, 0.55) !important;
+    stroke-width: 1.5;
+  }
+
+  /* Estructura */
+  .hs__struct path {
+    stroke: rgba(169, 183, 204, 0.42);
+    stroke-width: 1;
+  }
+  .hs__wall {
+    fill: rgba(238, 242, 247, 0.035);
+  }
+  .hs__floor {
+    fill: rgba(238, 242, 247, 0.09);
+  }
+  .hs__part {
+    fill: rgba(238, 242, 247, 0.05);
+  }
+  .hs__part--side {
+    fill: rgba(238, 242, 247, 0.07);
+  }
+  .hs__door {
+    fill: rgba(15, 34, 64, 0.55);
+    stroke-dasharray: 3 3;
+  }
+  .hs__slab path,
+  .hs__roof,
+  .hs__base {
+    fill: #2a4470;
+    stroke: rgba(238, 242, 247, 0.5) !important;
+  }
+  .hs__roof {
+    fill: #213a63;
+  }
+  .hs__room {
+    fill: rgba(169, 183, 204, 0.85);
+    font-size: 12.5px;
+    font-weight: 500;
+  }
+  .hs__level {
+    fill: var(--on-navy);
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  /* Sistemas: trazo claro cuando ya están, naranja cuando están activos */
+  .sys path,
+  .sys circle {
+    fill: none;
+    stroke: #d6e0ec;
+    stroke-width: 1.6;
+    transition: stroke 0.5s, fill 0.5s;
+  }
+  .sys .sys__dash {
+    stroke-dasharray: 4 5;
+    stroke-width: 1.2;
+    stroke: rgba(214, 224, 236, 0.55);
+  }
+  .sys.is-active path,
+  .sys.is-active circle {
+    stroke: var(--orange-on-navy);
+  }
+  .sys.is-active .sys__dash {
+    stroke: var(--orange-on-navy);
+    fill: rgba(240, 138, 95, 0.08);
+  }
+  /* Todo conectado: los nodos toman el verde del logo */
+  .hs.is-all .sys circle {
+    stroke: var(--lime);
+  }
+
+  /* Con movimiento: cada capa empieza sin dibujar */
+  :global(.motion-ok) .hs[data-scene] .sys path:not(.sys__dash),
+  :global(.motion-ok) .hs[data-scene] .sys circle {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+  }
+  :global(.motion-ok) .hs[data-scene] .sys .sys__dash {
+    opacity: 0;
+    transition: opacity 0.6s;
+  }
+  :global(.motion-ok) .hs[data-scene] .sys.is-on .sys__dash {
+    opacity: 1;
+  }
+
+  /* Etiquetas */
+  .hs__leaders line {
+    stroke: var(--on-navy);
+    stroke-width: 1;
+    vector-effect: non-scaling-stroke;
+  }
+  .hs__tags {
+    list-style: none;
+  }
+  .hs__dot {
+    position: absolute;
+    width: 0.7rem;
+    height: 0.7rem;
+    margin: -0.35rem 0 0 -0.35rem;
+    border-radius: 50%;
+    border: 2px solid var(--orange-on-navy);
+    background: var(--navy);
+  }
+  .hs__tag {
+    position: absolute;
+    font-size: clamp(0.66rem, 0.5rem + 0.35vw, 0.84rem);
+  }
+  .hs__tag :global(.tag__code) {
+    background: var(--orange-strong);
+  }
+  /* Con JS: solo se ve la etiqueta del paso activo */
+  :global(.motion-ok) .hs[data-scene] .hs__tagitem,
+  :global(.motion-ok) .hs[data-scene] .hs__leaders line {
+    opacity: 0;
+    transition: opacity 0.4s;
+  }
+  :global(.motion-ok) .hs[data-scene] .hs__tagitem.is-on,
+  :global(.motion-ok) .hs[data-scene] .hs__leaders line.is-on {
+    opacity: 1;
+  }
+  /* Sin movimiento: todas las etiquetas, solo con su código */
+  :global(html:not(.motion-ok)) .hs__tag :global(.tag__name) {
+    display: none;
+  }
+  @media (max-width: 40rem) {
+    .hs__tag :global(.tag__name) {
+      display: none;
+    }
+    .hs__room,
+    .hs__level {
+      display: none;
+    }
+  }
+</style>

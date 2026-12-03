@@ -1,0 +1,75 @@
+---
+// Encabezado de página interna. Comparte estructura (migas, título, texto) y
+// cada página aporta su propia pieza a la derecha (slot "aside"), para que
+// pertenezcan al mismo sistema sin parecer copias.
+interface Props {
+  title: string;
+  lede?: string;
+  crumbs?: { href?: string; label: string }[];
+  tone?: 'white' | 'paper' | 'navy';
+}
+const { title, lede, crumbs = [], tone = 'white' } = Astro.props;
+const hasAside = Astro.slots.has('aside');
+---
+<section class:list={['ph', `ph--${tone}`, { navy: tone === 'navy' }]} data-fondo={tone === 'navy' ? 'circuito' : undefined}>
+  <div class:list={['wrap ph__grid', { 'ph__grid--aside': hasAside }]}>
+    <div class="ph__main">
+      <nav aria-label="Ruta">
+        <ol class="crumbs">
+          <li><a href="/">Inicio</a></li>
+          {crumbs.map((c) => (
+            <li>{c.href ? <a href={c.href}>{c.label}</a> : <span aria-current="page">{c.label}</span>}</li>
+          ))}
+        </ol>
+      </nav>
+      <h1 class="ph__title t-display" data-wipe>{title}</h1>
+      {lede && <p class="lede ph__lede" data-rise>{lede}</p>}
+      <slot />
+    </div>
+    {hasAside && <div class="ph__aside"><slot name="aside" /></div>}
+  </div>
+</section>
+
+<style>
+  .ph {
+    padding-block: clamp(2.5rem, 1.5rem + 4vw, 5.5rem) clamp(3rem, 2rem + 4vw, 6rem);
+    border-bottom: 1px solid var(--line);
+  }
+  .ph--white {
+    background: var(--white);
+  }
+  .ph--paper {
+    background: var(--paper);
+  }
+  .ph--navy {
+    border-bottom: 0;
+  }
+  .ph--navy .crumbs,
+  .ph--navy .crumbs a {
+    color: var(--on-navy-2);
+  }
+  .ph--navy .crumbs a:hover {
+    color: var(--on-navy);
+  }
+  .ph--navy .ph__title {
+    color: var(--on-navy);
+  }
+  .ph__grid--aside {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: clamp(2rem, 5vw, 5rem);
+    align-items: center;
+  }
+  .ph__title {
+    margin-top: 1.25rem;
+    max-width: 18ch;
+  }
+  .ph__lede {
+    margin-top: 1.25rem;
+  }
+  @media (max-width: 60rem) {
+    .ph__grid--aside {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

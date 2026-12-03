@@ -1,0 +1,396 @@
+---
+// Mapa del Perú: al entrar en pantalla, una onda sale de Arequipa, pinta las
+// regiones y lleva consigo la punta de cada ruta. Después, mapa y lista quedan
+// conectados en ambos sentidos (scripts/home.ts).
+import { PERU_DEPARTMENTS, PERU_VIEWBOX, PLACES } from '../data/peru-map';
+import { MAPA } from '../data/site';
+
+const aqp = PLACES['arequipa'];
+const dist = (x: number, y: number) => Math.round(Math.hypot(x - aqp.x, y - aqp.y));
+const regiones = MAPA.map((r) => {
+  const lugares = r.lugares.map((id) => {
+    const l = PLACES[id];
+    return { id, ...l, d: dist(l.x, l.y) };
+  });
+  return { ...r, key: r.region.replace(/\s/g, ''), lugaresP: lugares, d: Math.min(...lugares.map((l) => l.d)) };
+}).sort((a, b) => a.d - b.d);
+const claves = new Set(regiones.map((r) => r.region));
+const totalLugares = regiones.reduce((n, r) => n + r.lugares.length, 0);
+const curva = (x: number, y: number) =>
+  `M${aqp.x} ${aqp.y}Q${(aqp.x + x) / 2 - (y - aqp.y) * 0.2} ${(aqp.y + y) / 2 + (x - aqp.x) * 0.2} ${x} ${y}`;
+const rutas = regiones.flatMap((r) =>
+  r.lugaresP.filter((l) => l.id !== 'arequipa').map((l) => ({ ...l, key: r.key, path: curva(l.x, l.y) })),
+);
+---
+<section class="map paper" id="mapa" aria-labelledby="map-title" data-map>
+  <div class="wrap map__grid">
+    <div class="map__head">
+      <p class="ceja">Cobertura nacional</p>
+      <h2 id="map-title" class="t-h2 t-sec" data-wipe>Desde Arequipa. <span class="tono">A todo el Perú.</span></h2>
+      <p class="lede map__lede" data-rise>
+        Salimos de nuestra oficina en Arequipa hacia donde está el proyecto:{' '}<span class="num">{totalLugares}</span>{' '}
+        localidades en{' '}<span class="num">{regiones.length}</span>{' '}regiones, de la costa sur a la sierra de Cusco y
+        la selva de San Martín y Ucayali.
+      </p>
+    </div>
+
+    <figure class="map__fig">
+      <svg viewBox={PERU_VIEWBOX} class="map__svg" role="img" aria-labelledby="map-svg-t" data-map-svg>
+        <title id="map-svg-t">Mapa del Perú con las regiones donde J&Y ha ejecutado proyectos, desde su oficina en Arequipa</title>
+        <defs>
+          <clipPath id="map-onda">
+            <circle cx={aqp.x} cy={aqp.y} r="1200" data-map-wave />
+          </clipPath>
+        </defs>
+        <g class="map__deps">
+          {PERU_DEPARTMENTS.map((d) => (
+            <path d={d.d} class:list={['dep', { 'dep--on': claves.has(d.name) }]} data-dep-key={claves.has(d.name) ? d.name.replace(/\s/g, '') : undefined} />
+          ))}
+        </g>
+        <g class="map__fills" clip-path="url(#map-onda)" aria-hidden="true">
+          {PERU_DEPARTMENTS.filter((d) => claves.has(d.name)).map((d) => (
+            <path d={d.d} class="fill" data-fill={d.name.replace(/\s/g, '')} />
+          ))}
+        </g>
+        <circle class="map__ring" cx={aqp.x} cy={aqp.y} r="0" data-map-ring aria-hidden="true" />
+        <g class="map__routes" aria-hidden="true">
+          {rutas.map((l) => <path class="route" pathLength="1" d={l.path} data-route={l.key} data-d={l.d} />)}
+          {rutas.map((l) => <path class="route-pulse" pathLength="1" d={l.path} data-pulse={l.key} />)}
+        </g>
+        <g class="map__pins" aria-hidden="true">
+          {rutas.map((l) => (
+            <g class="pin" data-pin={l.key} data-d={l.d} transform={`translate(${l.x} ${l.y})`}>
+              <circle r="12" class="pin__hit" />
+              <circle r="5" class="pin__dot" />
+            </g>
+          ))}
+        </g>
+        <g class="map__labels" aria-hidden="true">
+          {regiones.filter((r) => r.region !== 'AREQUIPA').map((r) => {
+            const l = r.lugaresP[0];
+            const left = l.x > 330;
+            return (
+              <text class="mlabel" data-label={r.key} x={l.x + (left ? -12 : 12)} y={l.y + 5} text-anchor={left ? 'end' : 'start'}>{r.nombre}</text>
+            );
+          })}
+        </g>
+        <g class="map__home" aria-hidden="true">
+          <circle r="22" class="home__pulse" cx={aqp.x} cy={aqp.y} />
+          <rect x={aqp.x - 8} y={aqp.y - 8} width="16" height="16" class="home__node" />
+          <text x={aqp.x - 16} y={aqp.y - 16} class="home__label" text-anchor="end">Arequipa · oficina</text>
+        </g>
+      </svg>
+      <figcaption class="map__cap small">Ubicaciones aproximadas según nuestro registro de proyectos.</figcaption>
+    </figure>
+
+    <ul class="map__list" data-map-list>
+      {regiones.map((r) => (
+        <li data-map-item={r.key} data-d={r.d}>
+          <button type="button" aria-pressed="false" aria-controls="map-panel">
+            <span class="map__node" aria-hidden="true"></span>
+            <span class="map__rname">{r.nombre}</span>
+            <span class="map__rcount"><span class="num">{r.lugares.length}</span> {r.lugares.length === 1 ? 'localidad' : 'localidades'}</span>
+          </button>
+        </li>
+      ))}
+    </ul>
+
+    <div class="map__panel" id="map-panel" data-map-panel>
+      <p class="mpanel mpanel--hint is-on" data-panel="">Señale o toque una región, en el mapa o en la lista, para ver sus localidades y clientes.</p>
+      {regiones.map((r) => (
+        <div class="mpanel" data-panel={r.key}>
+          <p class="mpanel__places"><strong>{r.nombre}.</strong> {r.lugaresP.map((l) => l.label).join(', ')}</p>
+          <p class="mpanel__clients">{r.resumen}</p>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .map {
+    position: relative;
+    border-top: 1px solid var(--line);
+    padding-block: clamp(3.5rem, 2.5rem + 3vw, 6rem);
+  }
+  .map__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      'head fig'
+      'list fig'
+      'panel fig';
+    grid-template-rows: auto auto 1fr;
+    column-gap: clamp(2rem, 5vw, 5rem);
+    align-items: start;
+  }
+  .map__head {
+    grid-area: head;
+    padding-top: clamp(0rem, 3vw, 3rem);
+  }
+  .map__fig {
+    grid-area: fig;
+    margin: 0;
+  }
+  .map__list {
+    grid-area: list;
+  }
+  .map__panel {
+    grid-area: panel;
+  }
+  .map__lede {
+    margin-top: 1.25rem;
+  }
+
+  /* ---------- Lista ---------- */
+  .map__list {
+    list-style: none;
+    margin-top: 2rem;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 2rem;
+    border-top: 1px solid var(--line-strong);
+  }
+  .map__list li {
+    border-bottom: 1px solid var(--line);
+  }
+  .map__list button {
+    all: unset;
+    box-sizing: border-box;
+    width: 100%;
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 0.6rem;
+    min-height: 2.75rem;
+    padding: 0.5rem 0;
+    cursor: pointer;
+    color: var(--ink);
+    transition: opacity 0.35s;
+  }
+  .map__list button:focus-visible {
+    outline: 2px solid var(--orange);
+    outline-offset: 2px;
+  }
+  .map__node {
+    width: 0.65rem;
+    height: 0.65rem;
+    border-radius: 50%;
+    border: 2px solid var(--orange);
+    background: var(--white);
+    transition: border-color 0.3s, background-color 0.3s;
+  }
+  .map__rname {
+    font-weight: 600;
+    transition: color 0.2s, transform 0.35s var(--ease-out);
+  }
+  .map__rcount {
+    font-size: 0.8rem;
+    color: var(--ink-3);
+  }
+  .map__list li.is-hot .map__node {
+    background: var(--orange);
+  }
+  .map__list li.is-hot .map__rname {
+    color: var(--orange-strong);
+    transform: translateX(6px);
+  }
+  .map.has-hot .map__list li:not(.is-hot) button {
+    opacity: 0.5;
+  }
+
+  /* ---------- Ficha de la región señalada ---------- */
+  .map__panel {
+    margin-top: 1.25rem;
+    display: grid;
+  }
+  .mpanel {
+    font-size: 0.95rem;
+    line-height: 1.5;
+    color: var(--ink-2);
+  }
+  .map:global(.is-ready) .mpanel {
+    grid-area: 1 / 1;
+    visibility: hidden;
+    opacity: 0;
+    transition: opacity 0.25s;
+  }
+  .map:global(.is-ready) .mpanel.is-on {
+    visibility: visible;
+    opacity: 1;
+  }
+  .mpanel--hint {
+    color: var(--ink-3);
+  }
+  .mpanel__places strong {
+    color: var(--ink);
+  }
+  .mpanel__clients {
+    margin-top: 0.3rem;
+    color: var(--ink-3);
+  }
+
+  /* ---------- Mapa ---------- */
+  .map__svg {
+    height: min(calc(100svh - var(--header-h) - 6rem), 50rem);
+    width: auto;
+    max-width: 100%;
+    overflow: visible;
+  }
+  .dep {
+    fill: #e3e8ee;
+    stroke: var(--white);
+    stroke-width: 1.2;
+  }
+  .dep--on {
+    fill: #cfd9e5;
+    cursor: pointer;
+  }
+  .map__fills,
+  .map__routes,
+  .map__labels,
+  .map__home,
+  .map__ring {
+    pointer-events: none;
+  }
+  .fill {
+    fill: var(--navy-2);
+    stroke: var(--white);
+    stroke-width: 1.2;
+    transition: fill 0.3s, opacity 0.3s;
+  }
+  .fill.is-hot {
+    fill: var(--blue);
+  }
+  .map.has-hot .fill:not(.is-hot) {
+    opacity: 0.3;
+  }
+  .map__ring {
+    fill: none;
+    stroke: var(--orange);
+    stroke-width: 1.5;
+    opacity: 0;
+  }
+  .route {
+    fill: none;
+    stroke: var(--orange);
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    transition: opacity 0.3s, stroke-width 0.3s;
+  }
+  .route.is-hot {
+    stroke-width: 2.6;
+  }
+  .map.has-hot .route:not(.is-hot) {
+    opacity: 0.12;
+  }
+  .route-pulse {
+    fill: none;
+    stroke: transparent;
+    stroke-width: 4;
+    stroke-linecap: round;
+    stroke-dasharray: 0.1 1;
+    stroke-dashoffset: 0.1;
+  }
+  :global(.motion-ok) .route-pulse.is-hot {
+    stroke: var(--lime);
+    animation: map-pulso 1s linear 3 forwards;
+  }
+  @keyframes map-pulso {
+    to {
+      stroke-dashoffset: -1.1;
+    }
+  }
+  .pin {
+    cursor: pointer;
+    transition: opacity 0.3s;
+  }
+  .pin__hit {
+    fill: transparent;
+  }
+  .pin__dot {
+    fill: var(--white);
+    stroke: var(--orange);
+    stroke-width: 2.2;
+    transition: fill 0.25s, r 0.25s;
+  }
+  .pin.is-hot .pin__dot {
+    fill: var(--orange);
+    r: 6.5px;
+  }
+  .map.has-hot .pin:not(.is-hot),
+  .map.has-hot .mlabel:not(.is-hot) {
+    opacity: 0.25;
+  }
+  .mlabel {
+    font-size: 15px;
+    font-weight: 600;
+    fill: var(--white);
+    paint-order: stroke;
+    stroke: var(--navy-2);
+    stroke-width: 4px;
+    stroke-linejoin: round;
+    transition: opacity 0.3s;
+  }
+  .home__node {
+    fill: var(--orange-strong);
+    stroke: var(--white);
+    stroke-width: 2;
+  }
+  .home__pulse {
+    fill: var(--orange-soft);
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  .home__label {
+    font-size: 16px;
+    font-weight: 650;
+    fill: var(--white);
+    paint-order: stroke;
+    stroke: var(--navy-2);
+    stroke-width: 4px;
+    stroke-linejoin: round;
+  }
+  .map__cap {
+    margin-top: 0.5rem;
+    color: var(--ink-3);
+    text-align: right;
+  }
+
+  /* ---------- Antes de la expansión (solo si el script la preparó) ---------- */
+  .map:global(.is-armed) .pin:not(:global(.is-reached)),
+  .map:global(.is-armed) .mlabel:not(:global(.is-reached)) {
+    opacity: 0;
+  }
+  .map:global(.is-armed) .map__list li:not(:global(.is-reached)) button {
+    opacity: 0.35;
+  }
+  .map:global(.is-armed) .map__list li:not(:global(.is-reached)) .map__node {
+    border-color: var(--line-strong);
+  }
+
+  @media (max-width: 60rem) {
+    .map__grid {
+      grid-template-columns: 1fr;
+      grid-template-rows: none;
+      grid-template-areas: 'head' 'fig' 'panel' 'list';
+    }
+    .map__fig {
+      justify-self: center;
+      margin-top: 2rem;
+    }
+    .map__svg {
+      height: auto;
+      width: min(100%, 26rem);
+      margin-inline: auto;
+    }
+    .map__cap {
+      text-align: center;
+    }
+  }
+  @media (max-width: 34rem) {
+    .map__list {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

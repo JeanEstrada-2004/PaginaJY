@@ -1,0 +1,94 @@
+---
+// Franja de fortalezas: cuatro hechos documentados sobre un mismo bus de circuito.
+import { FORTALEZAS } from '../data/catalogo';
+---
+<section class="str" aria-label="Por qué J&Y">
+  <div class="wrap">
+    <ol class="str__bus" data-bus>
+      {FORTALEZAS.map((f, i) => (
+        <li class="str__item">
+          <span class:list={['str__node', { 'str__node--lime': i === 1 }]} aria-hidden="true"></span>
+          <h2 class="str__t">{f.t}</h2>
+          <p class="str__d">{f.d}</p>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+
+<style>
+  .str {
+    padding-block: clamp(3rem, 2rem + 3vw, 4.5rem);
+    background: var(--white);
+    border-bottom: 1px solid var(--line);
+  }
+  .str__bus {
+    list-style: none;
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 2rem clamp(1.5rem, 3vw, 3rem);
+  }
+  /* El bus: una traza que une los cuatro nodos */
+  .str__bus::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0.45rem;
+    height: 1.5px;
+    background: var(--ink);
+    transform-origin: left;
+    transition: transform 1.4s var(--ease-out);
+  }
+  :global(.motion-ok) .str__bus:not(.is-drawn)::before {
+    transform: scaleX(0);
+  }
+  .str__item {
+    position: relative;
+    padding-top: 2rem;
+  }
+  .str__node {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 0.95rem;
+    height: 0.95rem;
+    border-radius: 50%;
+    border: 2px solid var(--orange);
+    background: var(--white);
+  }
+  .str__node--lime {
+    border-color: var(--lime);
+  }
+  .str__t {
+    font-size: var(--t-h3);
+    letter-spacing: -0.015em;
+    margin-bottom: 0.5rem;
+  }
+  .str__d {
+    color: var(--ink-2);
+    font-size: 0.975rem;
+    max-width: 22rem;
+  }
+  @media (max-width: 60rem) {
+    .str__bus {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .str__bus::before {
+      display: none;
+    }
+    .str__item {
+      border-top: 1.5px solid var(--ink);
+      padding-top: 1.6rem;
+    }
+    .str__node {
+      top: -0.5rem;
+    }
+  }
+  @media (max-width: 34rem) {
+    .str__bus {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

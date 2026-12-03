@@ -1,0 +1,179 @@
+---
+// Proyectos: portafolio de evidencia. Casos destacados arriba y el registro
+// completo como tarjetas filtrables por sector.
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import ProjectCard from '../../components/ProjectCard.astro';
+import Cta from '../../components/Cta.astro';
+import { SECTORES, MAPA } from '../../data/site';
+import { PROYECTOS, proyectosDestacados } from '../../data/catalogo';
+const destacados = proyectosDestacados().slice(0, 2);
+const resto = PROYECTOS.filter((p) => !destacados.includes(p));
+const cuenta = (id: string) => resto.filter((p) => p.sector === id).length;
+---
+<Base title="Proyectos" current="/proyectos/" description="Portafolio de J&Y Ingenieros Consultores: proyectos en hospitales, cementeras, minería, energía, gobierno y educación en todo el Perú.">
+  <PageHead
+    title="Proyectos en todo el Perú"
+    crumbs={[{ label: 'Proyectos' }]}
+    lede={`${PROYECTOS.length} clientes de nuestro registro en ${MAPA.length} regiones. Cada tarjeta es un cliente real; cuando se trabajó junto a otra empresa, se indica.`}
+  />
+
+  <section class="feat section" aria-labelledby="feat-t">
+    <div class="wrap">
+      <h2 id="feat-t" class="sr-only">Casos destacados</h2>
+      <div class="feat__grid">
+        {destacados.map((p) => <div data-rise><ProjectCard p={p} size="lg" headingLevel="h3" /></div>)}
+      </div>
+    </div>
+  </section>
+
+  <section class="reg section paper" aria-labelledby="reg-t" data-filter-root>
+    <div class="wrap">
+      <div class="reg__bar">
+        <h2 id="reg-t" class="t-h2">Registro de proyectos</h2>
+        <div class="reg__filters" role="group" aria-label="Filtrar por sector">
+          <button type="button" class="filter" aria-pressed="true" data-filter="todos">Todos <span class="num">{resto.length}</span></button>
+          {SECTORES.map((s) => (
+            <button type="button" class="filter" aria-pressed="false" data-filter={s.id}>{s.nombre} <span class="num">{cuenta(s.id)}</span></button>
+          ))}
+        </div>
+      </div>
+      <p class="reg__note small" aria-live="polite" data-filter-status>Mostrando {resto.length} clientes. Las fotografías son ilustrativas (banco de imágenes) y no corresponden a los proyectos.</p>
+      <ul class="reg__grid">
+        {resto.map((p) => (
+          <li data-item data-sector={p.sector}><ProjectCard p={p} /></li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <Cta title="El próximo proyecto puede ser el suyo" />
+</Base>
+
+<script>
+  // Filtro por sector (también acepta ?sector=salud en la dirección).
+  import { gsap, ScrollTrigger, motionOk } from '../../scripts/chrome';
+  const root = document.querySelector<HTMLElement>('[data-filter-root]');
+  if (root) {
+    const buttons = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-filter]'));
+    const items = Array.from(root.querySelectorAll<HTMLElement>('[data-item]'));
+    const status = root.querySelector<HTMLElement>('[data-filter-status]')!;
+    const apply = (id: string, animate = true) => {
+      let n = 0;
+      gsap.killTweensOf(items);
+      gsap.set(items, { clearProps: 'all' });
+      const visibles = items.filter((i) => !i.hidden);
+      const antes = new Map(visibles.map((i) => [i, i.getBoundingClientRect()] as const));
+      buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.filter === id)));
+      items.forEach((i) => {
+        const on = id === 'todos' || i.dataset.sector === id;
+        i.hidden = !on;
+        if (on) n++;
+      });
+      const nombre = buttons.find((b) => b.dataset.filter === id)?.firstChild?.textContent?.trim();
+      status.textContent = `Mostrando ${n} ${n === 1 ? 'cliente' : 'clientes'}${id === 'todos' ? '' : ` de ${nombre}`}. Las fotografías son ilustrativas (banco de imágenes) y no corresponden a los proyectos.`;
+      if (animate && motionOk) {
+        // las que ya estaban cerca se deslizan a su nuevo lugar; las demás aparecen en el suyo
+        items
+          .filter((i) => !i.hidden)
+          .forEach((i, k) => {
+            const r0 = antes.get(i);
+            const r1 = i.getBoundingClientRect();
+            const dx = r0 ? r0.left - r1.left : 0;
+            const dy = r0 ? r0.top - r1.top : 0;
+            const cerca = r0 && Math.hypot(dx, dy) < 750;
+            gsap.from(i, {
+              ...(cerca ? { x: dx, y: dy } : { opacity: 0, y: 26, scale: 0.96, delay: Math.min(k, 8) * 0.04 }),
+              duration: 0.6,
+              ease: 'expo.out',
+              clearProps: 'all',
+            });
+          });
+        ScrollTrigger.refresh();
+      }
+      const url = new URL(location.href);
+      if (id === 'todos') url.searchParams.delete('sector');
+      else url.searchParams.set('sector', id);
+      history.replaceState(null, '', url);
+    };
+    buttons.forEach((b) => b.addEventListener('click', () => apply(b.dataset.filter!)));
+    const initial = new URLSearchParams(location.search).get('sector');
+    if (initial && buttons.some((b) => b.dataset.filter === initial)) apply(initial, false);
+  }
+</script>
+
+<style>
+  .feat {
+    padding-top: clamp(2.5rem, 4vw, 4rem);
+  }
+  .feat__grid {
+    display: grid;
+    gap: 1.5rem;
+  }
+  .reg__bar {
+    display: grid;
+    gap: 1.5rem;
+    margin-bottom: 1rem;
+  }
+  .reg__filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .filter {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.6rem;
+    padding: 0.45rem 1rem;
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    background: var(--white);
+    color: var(--ink-2);
+    font: inherit;
+    font-size: 0.92rem;
+    font-weight: 550;
+    cursor: pointer;
+    transition: background-color 0.2s, color 0.2s, border-color 0.2s;
+  }
+  .filter .num {
+    font-size: 0.8rem;
+    color: var(--ink-3);
+  }
+  .filter:hover {
+    border-color: var(--ink);
+    color: var(--ink);
+  }
+  .filter[aria-pressed='true'] {
+    background: var(--navy);
+    border-color: var(--navy);
+    color: var(--white);
+  }
+  .filter[aria-pressed='true'] .num {
+    color: var(--on-navy-2);
+  }
+  .reg__note {
+    color: var(--ink-3);
+    margin-bottom: 1.75rem;
+  }
+  .reg__grid {
+    position: relative;
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.25rem;
+  }
+  .reg__grid li[hidden] {
+    display: none;
+  }
+  @media (max-width: 60rem) {
+    .reg__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 38rem) {
+    .reg__grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

@@ -1,0 +1,269 @@
+---
+// Recorrido del hospital: una sola escena persistente (fija en pantalla) y el
+// scroll va activando sus sistemas, uno por uno. Sin JS o con movimiento
+// reducido: escena completa y la lista de pasos como texto normal.
+import HospitalScene from './HospitalScene.astro';
+import Icon from './Icon.astro';
+import { ESPACIOS } from '../data/site';
+import { HOSPITAL_PASOS } from '../data/catalogo';
+
+const CORTO: Record<string, string> = {
+  base: 'El edificio',
+  datacenter: 'Centro de datos',
+  cableado: 'Fibra y cableado',
+  cctv: 'CCTV',
+  accesos: 'Accesos',
+  enfermeras: 'Llamado de enfermeras',
+  relojes: 'Relojes',
+  bms: 'BMS',
+  all: 'Todo conectado',
+};
+---
+<section class="hosp navy" data-fondo="red" id="hospital" aria-labelledby="hosp-title" data-hosp>
+  <div class="wrap hosp__head">
+    <h2 id="hosp-title" class="t-h2" data-wipe>Un hospital, sistema por sistema</h2>
+    <p class="lede" data-rise>
+      Así integramos la tecnología de un edificio real: un solo contratista diseña, instala y mantiene cada
+      sistema, del centro de datos en el sótano a la cabecera de cada cama. Lo mismo hacemos en plantas,
+      universidades e instituciones públicas.
+    </p>
+  </div>
+
+  <div class="hosp__track" data-hosp-track style={`--steps:${HOSPITAL_PASOS.length}`}>
+    <div class="hosp__sticky">
+      <div class="wrap hosp__stage">
+        <div class="hosp__panel">
+          <ol class="hosp__steps" data-hosp-steps>
+            {HOSPITAL_PASOS.map((p, i) => (
+              <li class:list={['hstep', { 'is-on': i === 0 }]} data-step={p.id}>
+                <h3 class="hstep__t">{p.titulo}</h3>
+                <p class="hstep__d">{p.texto}</p>
+                {p.servicio && (
+                  <a class="link-arrow hstep__link" href={`/servicios/${p.servicio}/`}>
+                    Ver el servicio <Icon name="arrow" class="ico" />
+                  </a>
+                )}
+              </li>
+            ))}
+          </ol>
+
+          <div class="hosp__photos" aria-hidden="true">
+            {ESPACIOS.map((e) => (
+              <figure class="hphoto" data-photo={e.id}>
+                <img src={e.foto} alt="" width={e.w} height={e.h} loading="lazy" decoding="async" />
+                <figcaption>{e.nombre} · foto ilustrativa</figcaption>
+              </figure>
+            ))}
+          </div>
+
+          <ol class="hosp__rail" aria-hidden="true">
+            {HOSPITAL_PASOS.map((p, i) => (
+              <li class:list={{ 'is-on': i === 0 }} data-rail={p.id}><span class="hosp__rnode"></span><span class="hosp__rname">{CORTO[p.id]}</span></li>
+            ))}
+          </ol>
+        </div>
+
+        <div class="hosp__scene">
+          <HospitalScene />
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .hosp {
+    position: relative;
+    padding-top: var(--section);
+  }
+  .hosp__head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 1.5rem clamp(2rem, 6vw, 6rem);
+    align-items: end;
+    margin-bottom: clamp(2rem, 1.5rem + 2vw, 3.5rem);
+  }
+  .hosp__head .t-h2 {
+    color: var(--on-navy);
+  }
+  .hosp__track {
+    padding-bottom: var(--section);
+  }
+  .hosp__stage {
+    display: grid;
+    grid-template-columns: minmax(0, 0.62fr) minmax(0, 1.38fr);
+    gap: clamp(1.5rem, 4vw, 4rem);
+    align-items: center;
+  }
+
+  /* Panel: pasos */
+  .hosp__steps {
+    list-style: none;
+    display: grid;
+    gap: 2rem;
+  }
+  .hstep__t {
+    font-size: var(--t-h3);
+    color: var(--on-navy);
+    margin-bottom: 0.6rem;
+  }
+  .hstep__d {
+    color: var(--on-navy-2);
+    max-width: 30rem;
+  }
+  .hstep__link {
+    margin-top: 0.9rem;
+    font-size: 0.95rem;
+    color: var(--on-navy);
+  }
+  .hosp__photos,
+  .hosp__rail {
+    display: none;
+  }
+  .hosp__scene {
+    min-width: 0;
+  }
+
+  /* ---------- Con movimiento: escena fija y pasos por scroll ---------- */
+  :global(.motion-ok) .hosp__track {
+    height: calc(var(--steps) * 62svh + 100svh);
+    padding-bottom: 0;
+  }
+  :global(.motion-ok) .hosp__sticky {
+    position: sticky;
+    top: var(--header-h);
+    height: calc(100svh - var(--header-h));
+    display: flex;
+    align-items: center;
+  }
+  :global(.motion-ok) .hosp__stage {
+    width: min(100% - var(--gutter) * 2, var(--maxw));
+  }
+  :global(.motion-ok) .hosp__panel {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+  :global(.motion-ok) .hosp__steps {
+    display: grid;
+    gap: 0;
+    min-height: 13.5rem;
+  }
+  :global(.motion-ok) .hstep {
+    grid-area: 1 / 1;
+    opacity: 0;
+    transform: translateY(0.75rem);
+    visibility: hidden;
+    transition:
+      opacity 0.45s var(--ease-out),
+      transform 0.6s var(--ease-out),
+      visibility 0s linear 0.45s;
+  }
+  :global(.motion-ok) .hstep.is-on {
+    opacity: 1;
+    transform: none;
+    visibility: visible;
+    transition:
+      opacity 0.5s var(--ease-out) 0.1s,
+      transform 0.7s var(--ease-out) 0.1s,
+      visibility 0s;
+  }
+  :global(.motion-ok) .hosp__photos {
+    display: grid;
+    width: min(100%, 20rem);
+  }
+  .hphoto {
+    grid-area: 1 / 1;
+    margin: 0;
+    opacity: 0;
+    transition: opacity 0.5s var(--ease-out);
+  }
+  .hphoto.is-on {
+    opacity: 1;
+  }
+  .hphoto img {
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    border-radius: var(--radius);
+    border: 1px solid var(--line-navy);
+  }
+  .hphoto figcaption {
+    margin-top: 0.45rem;
+    font-size: 0.8rem;
+    color: var(--on-navy-2);
+  }
+  :global(.motion-ok) .hosp__rail {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 0.9rem;
+    list-style: none;
+    padding-top: 1rem;
+    border-top: 1px solid var(--line-navy);
+    font-size: 0.8rem;
+    color: var(--on-navy-2);
+  }
+  .hosp__rail li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    transition: color 0.3s;
+  }
+  .hosp__rnode {
+    width: 0.55rem;
+    height: 0.55rem;
+    border-radius: 50%;
+    border: 1.5px solid currentColor;
+    transition: background-color 0.3s, border-color 0.3s;
+  }
+  .hosp__rail li.is-past {
+    color: var(--on-navy);
+  }
+  .hosp__rail li.is-past .hosp__rnode {
+    background: var(--on-navy-2);
+    border-color: var(--on-navy-2);
+  }
+  .hosp__rail li.is-on {
+    color: var(--on-navy);
+    font-weight: 600;
+  }
+  .hosp__rail li.is-on .hosp__rnode {
+    background: var(--orange-on-navy);
+    border-color: var(--orange-on-navy);
+  }
+
+  @media (max-height: 760px) and (min-width: 60.01rem) {
+    :global(.motion-ok) .hosp__photos {
+      display: none;
+    }
+  }
+
+  @media (max-width: 60rem) {
+    .hosp__head,
+    .hosp__stage {
+      grid-template-columns: 1fr;
+    }
+    .hosp__scene {
+      order: -1;
+    }
+    :global(.motion-ok) .hosp__sticky {
+      align-items: flex-start;
+      padding-top: 1rem;
+    }
+    :global(.motion-ok) .hosp__stage {
+      gap: 1.25rem;
+    }
+    :global(.motion-ok) .hosp__photos {
+      display: none;
+    }
+    :global(.motion-ok) .hosp__steps {
+      min-height: 12rem;
+    }
+    :global(.motion-ok) .hosp__rail .hosp__rname {
+      display: none;
+    }
+    :global(.motion-ok) .hosp__rail li.is-on .hosp__rname {
+      display: inline;
+    }
+  }
+</style>

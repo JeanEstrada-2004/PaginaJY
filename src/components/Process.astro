@@ -1,0 +1,107 @@
+---
+// Proceso de trabajo (Brochure 2024): siete etapas sobre una misma traza.
+import { PROCESO } from '../data/catalogo';
+interface Props {
+  title?: string;
+  lede?: string;
+  tone?: 'white' | 'paper';
+}
+const { title = 'Cómo trabajamos', lede = 'El mismo método en cada proyecto, con un solo interlocutor desde la visita técnica hasta el mantenimiento.', tone = 'white' } = Astro.props;
+---
+<section class:list={['proc section', { paper: tone === 'paper' }]} aria-labelledby="proc-title">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2 id="proc-title" class="t-h2" data-wipe>{title}</h2>
+      <p class="lede" data-rise>{lede}</p>
+    </div>
+    <ol class="proc__line" data-bus>
+      {PROCESO.map((p, i) => (
+        <li class="proc__step">
+          <span class:list={['proc__node', { 'proc__node--lime': i === PROCESO.length - 1 }]} aria-hidden="true"></span>
+          <h3 class="proc__t">{p.t}</h3>
+          <p class="proc__d">{p.d}</p>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+
+<style>
+  .proc__line {
+    list-style: none;
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 1.25rem;
+  }
+  .proc__line::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0.45rem;
+    height: 1.5px;
+    background: var(--ink);
+    transform-origin: left;
+    transition: transform 1.6s var(--ease-out);
+  }
+  :global(.motion-ok) .proc__line:not(.is-drawn)::before {
+    transform: scaleX(0);
+  }
+  .proc__step {
+    position: relative;
+    padding-top: 2rem;
+  }
+  .proc__node {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 0.95rem;
+    height: 0.95rem;
+    border-radius: 50%;
+    border: 2px solid var(--orange);
+    background: var(--white);
+  }
+  .paper .proc__node {
+    background: var(--paper);
+  }
+  .proc__node--lime {
+    border-color: var(--lime);
+  }
+  .proc__t {
+    font-size: 1.05rem;
+    font-weight: 620;
+    letter-spacing: -0.01em;
+    margin-bottom: 0.35rem;
+  }
+  .proc__d {
+    font-size: 0.9rem;
+    color: var(--ink-2);
+  }
+  @media (max-width: 64rem) {
+    .proc__line {
+      grid-template-columns: 1fr;
+      gap: 0;
+      padding-left: 2rem;
+    }
+    .proc__line::before {
+      left: 0.45rem;
+      right: auto;
+      top: 0.5rem;
+      bottom: 0.5rem;
+      width: 1.5px;
+      height: auto;
+      transform-origin: top;
+    }
+    :global(.motion-ok) .proc__line:not(.is-drawn)::before {
+      transform: scaleY(0);
+    }
+    .proc__step {
+      padding: 0 0 1.5rem;
+    }
+    .proc__node {
+      left: -2rem;
+      top: 0.25rem;
+    }
+  }
+</style>

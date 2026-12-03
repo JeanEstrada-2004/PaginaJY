@@ -1,0 +1,147 @@
+---
+import Icon from './Icon.astro';
+import Edificio from './Edificio.astro';
+import { EMPRESA, MAPA, waLink } from '../data/site';
+---
+<section class="hero navy" data-fondo="fibra" aria-labelledby="hero-title">
+  <div class="hero__grid wrap">
+    <div class="hero__body">
+      <h1 id="hero-title" class="hero__title t-display">
+        <span class="hero__line" data-hero-line><span>Integramos</span></span>
+        <span class="hero__line" data-hero-line><span>tecnología en</span></span>
+        <span class="hero__line" data-hero-line><span>infraestructura real</span></span>
+      </h1>
+      <p class="lede hero__lede" data-hero-fade>
+        Diseñamos, instalamos y mantenemos redes, centros de datos, seguridad electrónica y sistemas
+        hospitalarios para hospitales, plantas industriales, instituciones y universidades. Un solo
+        equipo responsable, de Arequipa para todo el Perú.
+      </p>
+      <div class="hero__actions" data-hero-fade>
+        <a class="btn" href={waLink()} target="_blank" rel="noopener">
+          <Icon name="whatsapp" /> Escríbanos por WhatsApp
+        </a>
+        <a class="btn btn--outline" href="/servicios/">Ver servicios <Icon name="arrow" /></a>
+      </div>
+      <ul class="hero__facts" data-hero-fade>
+        <li><span class="node" aria-hidden="true"></span><span>Desde <span class="num">{EMPRESA.fundacion}</span></span></li>
+        <li><span class="node node--lime" aria-hidden="true"></span> Integradora TIC homologada</li>
+        <li><span class="node" aria-hidden="true"></span><span>Proyectos en <span class="num">{MAPA.length}</span> regiones</span></li>
+      </ul>
+    </div>
+
+    <div class="hero__esc"><Edificio /></div>
+  </div>
+</section>
+
+<style>
+  .hero {
+    position: relative;
+    padding-block: clamp(2rem, 1rem + 2.4vw, 3rem) clamp(2.75rem, 1.5rem + 3vw, 4rem);
+    min-height: min(calc(100svh - var(--header-h)), 54vw, 62rem);
+    display: flex;
+    align-items: center;
+  }
+  /* la fibra se atenúa detrás del texto */
+  .hero :global(.fondo) {
+    --velo: radial-gradient(
+      ellipse 23rem 25rem at calc(max(var(--gutter), (100vw - var(--maxw)) / 2) + 13rem) 50%,
+      rgba(0, 0, 0, 0.2) 58%,
+      #000 100%
+    );
+    overflow: clip;
+    -webkit-mask-image: var(--velo);
+    mask-image: var(--velo);
+  }
+  .hero__grid {
+    display: grid;
+    /* la columna del texto alcanza para los dos botones en una fila */
+    grid-template-columns: minmax(0, 28.5rem) minmax(0, 1fr);
+    align-items: center;
+  }
+  .hero__title {
+    display: flex;
+    flex-direction: column;
+    /* la línea más larga ("infraestructura real") mide 7.7em: el tamaño se ajusta a la columna */
+    font-size: clamp(2.5rem, 3.95vw, 3.65rem);
+  }
+  .hero__line > span {
+    white-space: nowrap;
+  }
+  .hero__line {
+    display: block;
+    overflow: clip;
+    padding-bottom: 0.08em;
+    margin-bottom: -0.08em;
+  }
+  .hero__line > span {
+    display: block;
+  }
+  .hero__lede {
+    margin-top: clamp(1.1rem, 1.8vw, 1.6rem);
+    max-width: 28rem;
+    font-size: clamp(1.05rem, 0.75rem + 0.6vw, 1.2rem);
+  }
+  .hero__actions {
+    margin-top: clamp(1.5rem, 2.2vw, 2.1rem);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  .hero__facts {
+    list-style: none;
+    margin-top: clamp(1.75rem, 2.6vw, 2.5rem);
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--line-navy);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem 1.75rem;
+    font-size: 0.95rem;
+    font-weight: 550;
+    color: var(--on-navy);
+  }
+  .hero__facts li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+  }
+  .hero__facts .node {
+    width: 0.65rem;
+    height: 0.65rem;
+  }
+  .hero__body {
+    position: relative;
+    z-index: 2;
+  }
+  /* el edificio pasa un poco por detrás del texto y crece hacia el borde derecho */
+  .hero__esc {
+    --lado: max(var(--gutter), (100vw - var(--maxw)) / 2);
+    min-width: 0;
+    margin-left: -0.75rem;
+    margin-right: calc(-1 * clamp(0px, var(--lado) - 1.25rem, 20rem));
+  }
+
+  @media (max-width: 74rem) {
+    .hero {
+      min-height: 0;
+    }
+    .hero :global(.fondo) {
+      -webkit-mask-image: none;
+      mask-image: none;
+      opacity: 0.6;
+    }
+    .hero__grid {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 2rem;
+    }
+    .hero__esc {
+      margin-inline: 0;
+    }
+    .hero__lede {
+      max-width: 36rem;
+    }
+    .hero__title {
+      font-size: clamp(2.3rem, 10.6vw, 4.4rem);
+    }
+  }
+</style>

@@ -1,0 +1,448 @@
+---
+// Nosotros: la página más institucional. Más aire, menos densidad técnica.
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import Process from '../components/Process.astro';
+import Cta from '../components/Cta.astro';
+import Icon from '../components/Icon.astro';
+import { EMPRESA, NOSOTROS, SECTORES, MAPA, CERTIFICACIONES, REPRESENTACIONES, aniosCompletos } from '../data/site';
+import { PROYECTOS } from '../data/catalogo';
+
+const anios = aniosCompletos();
+const hoy = new Date().getFullYear();
+const years = Array.from({ length: hoy - EMPRESA.fundacion + 1 }, (_, i) => EMPRESA.fundacion + i);
+const extras = ['Talento', 'Confidencialidad', 'Servicio'];
+---
+<Base title="Nosotros" current="/nosotros/" description="J&Y Ingenieros Consultores: empresa peruana fundada en Arequipa en 2007, integradora homologada de soluciones TIC y especialista en hospitales.">
+  <PageHead title="Ingeniería peruana, desde Arequipa" crumbs={[{ label: 'Nosotros' }]} lede={NOSOTROS.quienes}>
+    <div slot="aside" class="intro" data-rise>
+      <img class="intro__iso" src="/img/isotipo-jy.png" alt="" width="200" height="200" />
+      <dl class="intro__facts">
+        <div><dt>Fundación</dt><dd>6 de diciembre de 2007</dd></div>
+        <div><dt>Sede</dt><dd>Cerro Colorado, Arequipa</dd></div>
+        <div><dt>Razón social</dt><dd>{EMPRESA.nombre}</dd></div>
+        <div><dt>RUC</dt><dd class="num">{EMPRESA.ruc}</dd></div>
+      </dl>
+    </div>
+  </PageHead>
+
+  <!-- Trayectoria -->
+  <section class="tl section" aria-labelledby="tl-t">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2 id="tl-t" class="t-h2" data-wipe><span class="num">{anios}</span> años de trabajo continuo</h2>
+        <p class="lede" data-rise>
+          Desde Arequipa integramos redes, seguridad electrónica, centros de datos, sistemas hospitalarios,
+          electricidad y obras civiles para clientes públicos y privados de{` ${MAPA.length}`} regiones.
+        </p>
+      </div>
+      <div class="tl__axis" data-bus aria-hidden="true">
+        <ol class="tl__years" style={`--n:${years.length}`}>
+          {years.map((y) => (
+            <li class:list={{ 'is-key': y === EMPRESA.fundacion || y === hoy }}><span>{y}</span></li>
+          ))}
+        </ol>
+      </div>
+      <ol class="tl__marks">
+        <li class="tl__mark" data-rise>
+          <span class="node" aria-hidden="true"></span>
+          <p class="tl__when num">2007</p>
+          <h3 class="tl__what">Fundación en Arequipa</h3>
+          <p class="tl__d">J&Y Ingenieros Consultores S.A.C. se constituye el 6 de diciembre de 2007.</p>
+        </li>
+        <li class="tl__mark" data-rise>
+          <span class="node" aria-hidden="true"></span>
+          <p class="tl__when">En el camino</p>
+          <h3 class="tl__what">Integradora TIC homologada</h3>
+          <p class="tl__d">Homologada y aprobada como integradora de soluciones y servicios TIC, y representante oficial de {REPRESENTACIONES.length} fabricantes.</p>
+        </li>
+        <li class="tl__mark" data-rise>
+          <span class="node" aria-hidden="true"></span>
+          <p class="tl__when">En el camino</p>
+          <h3 class="tl__what">Especialistas en hospitales</h3>
+          <p class="tl__d">Llamado de enfermeras, gases medicinales y redes para hospitales de categoría I, II y III, de la costa a la selva.</p>
+        </li>
+        <li class="tl__mark" data-rise>
+          <span class="node node--lime" aria-hidden="true"></span>
+          <p class="tl__when num">{hoy}</p>
+          <h3 class="tl__what">{PROYECTOS.length} clientes en el registro</h3>
+          <p class="tl__d">Proyectos en {MAPA.length} regiones del Perú, para el sector público y privado.</p>
+        </li>
+      </ol>
+      <p class="tl__note small">Las fechas de los hitos intermedios se completarán con la información de la empresa.</p>
+    </div>
+  </section>
+
+  <!-- Misión y visión -->
+  <section class="mv section navy" data-fondo="circuito" aria-label="Misión y visión">
+    <div class="wrap mv__grid">
+      <article class="mv__item">
+        <h2 class="mv__label">Misión</h2>
+        <p class="mv__text" data-rise>{NOSOTROS.mision}</p>
+      </article>
+      <article class="mv__item">
+        <h2 class="mv__label">Visión</h2>
+        <p class="mv__text" data-rise>{NOSOTROS.vision}</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- Valores -->
+  <section class="val section" aria-labelledby="val-t">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2 id="val-t" class="t-h2" data-wipe>Lo que nos guía</h2>
+        <p class="lede" data-rise>Los valores que guían cada proyecto, del estudio del sitio al mantenimiento.</p>
+      </div>
+      <ol class="val__net" data-bus>
+        {NOSOTROS.valores.map((v, i) => (
+          <li class="val__node">
+            <span class:list={['val__ring', { 'val__ring--lime': i === 2 }]} aria-hidden="true"></span>
+            <span class="val__name">{v}</span>
+          </li>
+        ))}
+      </ol>
+      <p class="val__extra">También: {extras.join(', ').toLowerCase()}.</p>
+    </div>
+  </section>
+
+  <!-- Alcance -->
+  <section class="scope section paper" aria-labelledby="scope-t">
+    <div class="wrap scope__grid">
+      <div>
+        <h2 id="scope-t" class="t-h2" data-wipe>A quién servimos</h2>
+        <p class="lede scope__lede" data-rise>Trabajamos para el sector público y privado, con un servicio pensado para cada proyecto.</p>
+        <p class="scope__proof" data-rise>
+          Personal certificado por {CERTIFICACIONES.slice(0, 4).join(', ')} y otros fabricantes.
+          <a class="link-arrow" href="/partners/">Ver partners <Icon name="arrow" class="ico" /></a>
+        </p>
+      </div>
+      <ul class="scope__list">
+        {SECTORES.map((s) => (
+          <li data-rise>
+            <a href={`/proyectos/?sector=${s.id}`}>
+              <span class="scope__name">{s.nombre}</span>
+              <span class="scope__short">{s.corto}</span>
+              <Icon name="arrow" class="ico" />
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <Process title="Nuestra forma de trabajar" />
+  <Cta title="Conversemos sobre su proyecto" />
+</Base>
+
+<style>
+  .intro {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 2rem;
+    align-items: center;
+    padding: 2rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--paper);
+  }
+  .intro__iso {
+    width: clamp(5rem, 4rem + 4vw, 8rem);
+    height: auto;
+  }
+  .intro__facts {
+    margin: 0;
+    display: grid;
+    gap: 0.85rem;
+  }
+  .intro__facts dt {
+    font-size: 0.8rem;
+    color: var(--ink-3);
+  }
+  .intro__facts dd {
+    margin: 0.1rem 0 0;
+    font-weight: 600;
+  }
+
+  /* Trayectoria */
+  .tl__axis {
+    position: relative;
+    padding-top: 0.5rem;
+  }
+  .tl__years {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+    position: relative;
+  }
+  .tl__years::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 2px;
+    background: var(--ink);
+    transform-origin: left;
+    transition: transform 2s var(--ease-out);
+  }
+  :global(.motion-ok) .tl__axis:not(.is-drawn) .tl__years::before {
+    transform: scaleX(0);
+  }
+  .tl__years li {
+    position: relative;
+    padding-top: 1rem;
+    font-size: 0.72rem;
+    color: var(--ink-3);
+    font-variant-numeric: tabular-nums;
+  }
+  .tl__years li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 1px;
+    height: 0.6rem;
+    background: var(--line-strong);
+  }
+  .tl__years li span {
+    display: inline-block;
+    transform: translateX(-50%);
+  }
+  .tl__years li:not(.is-key):nth-child(even) span {
+    visibility: hidden;
+  }
+  .tl__years li.is-key {
+    color: var(--ink);
+    font-weight: 700;
+    font-size: 0.85rem;
+  }
+  .tl__years li.is-key::before {
+    width: 0.9rem;
+    height: 0.9rem;
+    top: -0.45rem;
+    left: -0.45rem;
+    border-radius: 50%;
+    border: 2px solid var(--orange);
+    background: var(--white);
+  }
+  .tl__years li.is-key:last-child span {
+    transform: translateX(-100%);
+  }
+  .tl__years li:last-child::before {
+    left: auto;
+    right: 0;
+  }
+  .tl__years li.is-key:last-child::before {
+    right: -0.45rem;
+    border-color: var(--lime);
+  }
+  .tl__marks {
+    list-style: none;
+    margin-top: clamp(2.5rem, 4vw, 4rem);
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 2rem;
+  }
+  .tl__mark {
+    position: relative;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--line-strong);
+  }
+  .tl__mark .node {
+    position: absolute;
+    top: -0.4rem;
+    left: 0;
+  }
+  .tl__when {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--orange-strong);
+  }
+  .tl__what {
+    font-size: var(--t-h3);
+    margin: 0.4rem 0 0.6rem;
+  }
+  .tl__d {
+    color: var(--ink-2);
+    font-size: 0.95rem;
+  }
+  .tl__note {
+    margin-top: 2rem;
+    color: var(--ink-3);
+  }
+
+  /* Misión y visión: jerarquía tipográfica, sin cajas */
+  .mv__grid {
+    display: grid;
+    gap: clamp(3rem, 6vw, 6rem);
+  }
+  .mv__item {
+    display: grid;
+    grid-template-columns: minmax(8rem, 0.25fr) 1fr;
+    gap: 1.5rem clamp(2rem, 5vw, 5rem);
+    align-items: start;
+  }
+  .mv__label {
+    font-size: 1rem;
+    font-weight: 600;
+    letter-spacing: 0;
+    color: var(--orange-on-navy);
+    padding-top: 0.6rem;
+    border-top: 2px solid var(--orange-on-navy);
+  }
+  .mv__text {
+    font-size: clamp(1.35rem, 1rem + 1.3vw, 2.3rem);
+    line-height: 1.32;
+    letter-spacing: -0.018em;
+    font-weight: 450;
+    color: var(--on-navy);
+    max-width: 44ch;
+  }
+
+  /* Valores: nodos conectados */
+  .val__net {
+    list-style: none;
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1rem;
+  }
+  .val__net::before {
+    content: '';
+    position: absolute;
+    left: 1.6rem;
+    right: calc(25% - 1.6rem);
+    top: 1.6rem;
+    height: 1.5px;
+    background: var(--ink);
+    transform-origin: left;
+    transition: transform 1.4s var(--ease-out);
+  }
+  :global(.motion-ok) .val__net:not(.is-drawn)::before {
+    transform: scaleX(0);
+  }
+  .val__node {
+    position: relative;
+    display: grid;
+    gap: 1rem;
+    justify-items: start;
+  }
+  .val__ring {
+    width: 3.2rem;
+    height: 3.2rem;
+    border-radius: 50%;
+    border: 2px solid var(--orange);
+    background: var(--white);
+    position: relative;
+  }
+  .val__ring::after {
+    content: '';
+    position: absolute;
+    inset: 0.8rem;
+    border-radius: 50%;
+    background: var(--orange-soft);
+  }
+  .val__ring--lime {
+    border-color: var(--lime);
+  }
+  .val__ring--lime::after {
+    background: rgba(140, 198, 63, 0.2);
+  }
+  .val__name {
+    font-size: clamp(1.3rem, 1.05rem + 0.9vw, 1.9rem);
+    font-weight: 620;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+  }
+  .val__extra {
+    margin-top: 2rem;
+    color: var(--ink-3);
+  }
+
+  /* Alcance */
+  .scope__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    gap: clamp(2rem, 5vw, 5rem);
+    align-items: start;
+  }
+  .scope__lede {
+    margin-top: 1.25rem;
+  }
+  .scope__proof {
+    margin-top: 1.5rem;
+    color: var(--ink-2);
+    display: grid;
+    gap: 0.75rem;
+    justify-items: start;
+  }
+  .scope__list {
+    list-style: none;
+    border-top: 1px solid var(--line-strong);
+  }
+  .scope__list a {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0.1rem 1rem;
+    align-items: center;
+    padding: 1rem 0;
+    border-bottom: 1px solid var(--line-strong);
+    text-decoration: none;
+  }
+  .scope__name {
+    font-size: 1.25rem;
+    font-weight: 620;
+    letter-spacing: -0.015em;
+    transition: color 0.2s;
+  }
+  .scope__short {
+    grid-row: 2;
+    font-size: 0.875rem;
+    color: var(--ink-3);
+  }
+  .scope__list :global(.ico) {
+    grid-row: 1 / span 2;
+    color: var(--ink-3);
+    transition: transform 0.35s var(--ease-out), color 0.2s;
+  }
+  .scope__list a:hover .scope__name,
+  .scope__list a:hover :global(.ico) {
+    color: var(--orange-strong);
+  }
+  .scope__list a:hover :global(.ico) {
+    transform: translateX(4px);
+  }
+
+  @media (max-width: 60rem) {
+    .tl__marks {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .mv__item,
+    .scope__grid {
+      grid-template-columns: 1fr;
+    }
+    .mv__label {
+      justify-self: start;
+      padding-right: 2rem;
+    }
+    .val__net {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      row-gap: 2rem;
+    }
+    .val__net::before {
+      display: none;
+    }
+    .tl__years li:not(.is-key) span {
+      visibility: hidden;
+    }
+  }
+  @media (max-width: 36rem) {
+    .tl__marks {
+      grid-template-columns: 1fr;
+    }
+    .intro {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

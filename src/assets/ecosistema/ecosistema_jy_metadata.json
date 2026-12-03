@@ -1,0 +1,474 @@
+{
+  "version": 1,
+  "modelo": "ecosistema_jy.glb",
+  "coordenadas": "glTF Y-up: (x,z,-y) desde Blender",
+  "raiz": "ECO_ROOT",
+  "arquitectura": "ECO_ARQUITECTURA",
+  "circuitos": "ECO_CIRCUITOS",
+  "bounds": {
+    "min": [
+      -2.9835,
+      0.0,
+      -4.059
+    ],
+    "max": [
+      2.969962,
+      0.832,
+      4.041
+    ],
+    "centro": [
+      -0.006769,
+      0.416,
+      -0.009
+    ],
+    "tamano": [
+      5.953462,
+      0.832,
+      8.1
+    ]
+  },
+  "camara_hero": {
+    "position": [
+      8.100828,
+      15.828856,
+      10.057882
+    ],
+    "target": [
+      0.293628,
+      0.214456,
+      0.298882
+    ],
+    "up": [
+      -0.487712,
+      0.624881,
+      -0.60964
+    ],
+    "tipo": "orthographic",
+    "ortho_scale_blender": 7.698575973510742,
+    "aspect": 1.1111111111111112,
+    "nota": "ortho_scale es ancho para este aspecto; alto = ancho/aspecto. Reencuadrar según viewport."
+  },
+  "especialidades": {
+    "TIC": {
+      "nodo": "ECO_SYS_TIC",
+      "titulo": "Infraestructura y equipamiento TIC",
+      "bounds": {
+        "min": [
+          2.117199,
+          0.231,
+          -1.410186
+        ],
+        "max": [
+          2.868608,
+          0.827,
+          0.341
+        ],
+        "centro": [
+          2.492903,
+          0.529,
+          -0.534593
+        ],
+        "tamano": [
+          0.751409,
+          0.596,
+          1.751186
+        ]
+      },
+      "ancla": [
+        2.493,
+        0.272,
+        -0.531
+      ],
+      "objetos_fuente": [
+        "JY02_Piso_TIC",
+        "JY03_TIC_UPS_-0.09",
+        "JY03_TIC_Servidor_0.28",
+        "JY03_TIC_Servidor_0.67",
+        "JY03_TIC_Servidor_1.06",
+        "JY03_TIC_Canalizacion"
+      ]
+    },
+    "ELECTRICIDAD": {
+      "nodo": "ECO_SYS_ELECTRICIDAD",
+      "titulo": "Electricidad y automatización",
+      "bounds": {
+        "min": [
+          2.109037,
+          0.231,
+          0.343
+        ],
+        "max": [
+          2.861227,
+          0.775,
+          2.051
+        ],
+        "centro": [
+          2.485132,
+          0.503,
+          1.197
+        ],
+        "tamano": [
+          0.75219,
+          0.544,
+          1.708
+        ]
+      },
+      "ancla": [
+        2.485,
+        0.272,
+        1.197
+      ],
+      "objetos_fuente": [
+        "JY02_Piso_ELECTRICIDAD",
+        "JY03_ELECTRICIDAD_Tablero_general",
+        "JY03_ELECTRICIDAD_Control_PLC",
+        "JY03_ELECTRICIDAD_Distribucion",
+        "JY03_ELECTRICIDAD_Canalizacion",
+        "JY04_ELECTRICIDAD_Detalle_General",
+        "JY04_ELECTRICIDAD_Detalle_PLC",
+        "JY04_ELECTRICIDAD_Detalle_Distribucion"
+      ]
+    },
+    "CIVIL": {
+      "nodo": "ECO_SYS_CIVIL",
+      "titulo": "Construcción y obras civiles",
+      "bounds": {
+        "min": [
+          -0.321695,
+          0.231,
+          2.053
+        ],
+        "max": [
+          2.854027,
+          0.832,
+          3.939717
+        ],
+        "centro": [
+          1.266166,
+          0.5315,
+          2.996358
+        ],
+        "tamano": [
+          3.175722,
+          0.601,
+          1.886717
+        ]
+      },
+      "ancla": [
+        2.416,
+        0.272,
+        2.995
+      ],
+      "objetos_fuente": [
+        "JY02_Piso_CIVIL",
+        "JY03_CIVIL_Estructura_principal",
+        "JY03_CIVIL_Modulo_estructural",
+        "JY03_CIVIL_Materiales_obra",
+        "JY04_CIVIL_Andamio",
+        "JY04_CIVIL_Bloques_y_barrera",
+        "JY05_CIVIL_Banco_herramientas"
+      ]
+    },
+    "SEGURIDAD": {
+      "nodo": "ECO_SYS_SEGURIDAD",
+      "titulo": "Seguridad electrónica",
+      "bounds": {
+        "min": [
+          -0.358,
+          0.231,
+          -0.285128
+        ],
+        "max": [
+          1.671434,
+          0.784,
+          2.482
+        ],
+        "centro": [
+          0.656717,
+          0.5075,
+          1.098436
+        ],
+        "tamano": [
+          2.029434,
+          0.553,
+          2.767128
+        ]
+      },
+      "ancla": [
+        0.066,
+        0.272,
+        1.101
+      ],
+      "objetos_fuente": [
+        "JY02_Piso_SEGURIDAD",
+        "JY03_SEGURIDAD_Consola_monitoreo",
+        "JY03_SEGURIDAD_Silla_-0.79",
+        "JY03_SEGURIDAD_Silla_-0.33",
+        "JY03_SEGURIDAD_CCTV",
+        "JY03_SEGURIDAD_Control_acceso",
+        "JY03_SEGURIDAD_Grabador_NVR",
+        "JY04_SEGURIDAD_Estacion_control",
+        "JY04_SEGURIDAD_Sensor_y_alarma",
+        "JY05_SEGURIDAD_Gabinete_auxiliar"
+      ]
+    }
+  },
+  "rutas": [
+    {
+      "nodo": "ECO_PISTA_01",
+      "origen": "JY_Pista_01",
+      "puntos": [
+        [
+          -0.882,
+          0.0475,
+          -3.618
+        ],
+        [
+          -0.882,
+          0.0475,
+          -2.556
+        ],
+        [
+          -2.943,
+          0.0475,
+          -0.684
+        ],
+        [
+          -2.943,
+          0.0475,
+          1.287
+        ],
+        [
+          -2.385,
+          0.0475,
+          1.89
+        ]
+      ],
+      "longitud": 6.638828,
+      "espacio": "world_gltf",
+      "sentido": "visual_propuesto"
+    },
+    {
+      "nodo": "ECO_PISTA_02",
+      "origen": "JY_Pista_02",
+      "puntos": [
+        [
+          -0.522,
+          0.0475,
+          -3.654
+        ],
+        [
+          -0.504,
+          0.0475,
+          -2.556
+        ],
+        [
+          -2.565,
+          0.0475,
+          -0.675
+        ],
+        [
+          -2.565,
+          0.0475,
+          1.323
+        ],
+        [
+          -1.962,
+          0.0475,
+          1.962
+        ]
+      ],
+      "longitud": 6.765062,
+      "espacio": "world_gltf",
+      "sentido": "visual_propuesto"
+    },
+    {
+      "nodo": "ECO_PISTA_03",
+      "origen": "JY_Pista_03",
+      "puntos": [
+        [
+          -0.171,
+          0.0475,
+          -3.663
+        ],
+        [
+          -0.162,
+          0.0475,
+          -2.556
+        ],
+        [
+          -2.259,
+          0.0475,
+          -0.666
+        ],
+        [
+          -2.25,
+          0.0475,
+          1.323
+        ],
+        [
+          -1.638,
+          0.0475,
+          1.971
+        ]
+      ],
+      "longitud": 6.810407,
+      "espacio": "world_gltf",
+      "sentido": "visual_propuesto"
+    },
+    {
+      "nodo": "ECO_PISTA_04",
+      "origen": "JY_Pista_04",
+      "puntos": [
+        [
+          1.611,
+          0.0475,
+          -2.565
+        ],
+        [
+          0.162,
+          0.0475,
+          -2.565
+        ],
+        [
+          -1.89,
+          0.0475,
+          -0.666
+        ]
+      ],
+      "longitud": 4.244873,
+      "espacio": "world_gltf",
+      "sentido": "visual_propuesto"
+    },
+    {
+      "nodo": "ECO_PISTA_05",
+      "origen": "JY_Pista_05",
+      "puntos": [
+        [
+          2.529,
+          0.0475,
+          -2.268
+        ],
+        [
+          0.252,
+          0.0475,
+          -2.268
+        ],
+        [
+          -1.395,
+          0.0475,
+          -0.747
+        ]
+      ],
+      "longitud": 4.518885,
+      "espacio": "world_gltf",
+      "sentido": "visual_propuesto"
+    },
+    {
+      "nodo": "ECO_PISTA_06",
+      "origen": "JY_Pista_06",
+      "puntos": [
+        [
+          1.863,
+          0.0475,
+          -1.935
+        ],
+        [
+          0.414,
+          0.0475,
+          -1.935
+        ],
+        [
+          -0.648,
+          0.0475,
+          -1.017
+        ]
+      ],
+      "longitud": 2.852769,
+      "espacio": "world_gltf",
+      "sentido": "visual_propuesto"
+    }
+  ],
+  "terminales": [
+    {
+      "nodo": "ECO_TERMINAL_01",
+      "centro": [
+        -0.882,
+        0.06,
+        -3.825
+      ]
+    },
+    {
+      "nodo": "ECO_TERMINAL_02",
+      "centro": [
+        1.827,
+        0.06,
+        -2.592
+      ]
+    },
+    {
+      "nodo": "ECO_TERMINAL_03",
+      "centro": [
+        2.079,
+        0.06,
+        -1.935
+      ]
+    },
+    {
+      "nodo": "ECO_TERMINAL_04",
+      "centro": [
+        -1.494,
+        0.06,
+        -0.549
+      ]
+    },
+    {
+      "nodo": "ECO_TERMINAL_05",
+      "centro": [
+        -0.711,
+        0.06,
+        -0.801
+      ]
+    },
+    {
+      "nodo": "ECO_TERMINAL_06",
+      "centro": [
+        -2.304,
+        0.06,
+        2.088
+      ]
+    },
+    {
+      "nodo": "ECO_TERMINAL_07",
+      "centro": [
+        -1.485,
+        0.06,
+        2.106
+      ]
+    }
+  ],
+  "estadisticas": {
+    "bytes": 2365592,
+    "MB_decimal": 2.366,
+    "nodos": 25,
+    "mallas": 18,
+    "materiales": 37,
+    "triangulos": 67044,
+    "primitivas_estimadas": 60,
+    "extensiones": []
+  },
+  "pre_agrupacion": {
+    "mallas": 52,
+    "triangulos": 67044,
+    "primitivas_estimadas": 141
+  },
+  "post_agrupacion": {
+    "mallas": 18,
+    "triangulos": 67044,
+    "primitivas_estimadas": 60
+  },
+  "advertencias": [
+    "Supera 1 MB: evaluar Meshopt en copia derivada, no sacrificar silueta ni nodos."
+  ],
+  "animaciones": "No embebidas; controlar por progreso y cursor desde Three.js."
+}

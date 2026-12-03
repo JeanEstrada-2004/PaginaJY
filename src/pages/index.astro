@@ -1,0 +1,27 @@
+---
+import Base from '../layouts/Base.astro';
+import PortadaEcosistema from '../components/PortadaEcosistema.astro';
+import Strengths from '../components/Strengths.astro';
+import Hospital3D from '../components/Hospital3D.astro';
+import Capabilities from '../components/Capabilities.astro';
+import Sectors from '../components/Sectors.astro';
+import FeaturedProjects from '../components/FeaturedProjects.astro';
+import PeruMap from '../components/PeruMap.astro';
+import PartnersStrip from '../components/PartnersStrip.astro';
+import Cta from '../components/Cta.astro';
+---
+<Base current="/">
+  <PortadaEcosistema siguiente="#especialidades" />
+  <Strengths />
+  <Capabilities />
+  <Hospital3D />
+  <FeaturedProjects />
+  <Sectors />
+  <PeruMap />
+  <PartnersStrip />
+  <Cta ceja="Construyamos juntos" title="Hablemos de su" tono="próximo proyecto." soporte />
+</Base>
+
+<script>
+  import '../scripts/home';
+</script>

@@ -1,0 +1,280 @@
+---
+// Especialidades en la portada: cuatro tarjetas con foto (estilo del prototipo),
+// con los servicios de cada área como enlaces directos a sus fichas.
+// Toda la tarjeta lleva al área; los servicios llevan a su ficha.
+import Icon from './Icon.astro';
+import { AREAS, serviciosDe } from '../data/catalogo';
+
+// Mismo orden que la portada: TIC, seguridad, electricidad, obra civil
+const ORDEN = ['infraestructura', 'seguridad', 'electricidad', 'construccion'] as const;
+const EXTRA: Record<(typeof ORDEN)[number], { ceja: string; foto: string; alt: string }> = {
+  infraestructura: { ceja: 'Redes y conectividad', foto: '/img/espacios/sala-tecnica.webp', alt: 'Sala técnica con racks y cableado' },
+  seguridad: { ceja: 'Protección y control', foto: '/img/servicios/monitoreo.webp', alt: 'Central de monitoreo con muro de pantallas' },
+  electricidad: { ceja: 'Energía y automatización', foto: '/img/servicios/tablero.webp', alt: 'Tablero eléctrico con medidores y pulsadores' },
+  construccion: { ceja: 'Infraestructura física', foto: '/img/sectores/gobierno.webp', alt: 'Edificio institucional' },
+};
+const areas = ORDEN.map((id) => ({ ...AREAS.find((a) => a.id === id)!, ...EXTRA[id] }));
+const dos = (n: number) => String(n).padStart(2, '0');
+---
+<section class="cap section" id="especialidades" aria-labelledby="cap-title">
+  <div class="wrap">
+    <div class="sec-head">
+      <div>
+        <p class="ceja">Nuestras soluciones</p>
+        <h2 id="cap-title" class="t-h2 t-sec" data-wipe>Cuatro especialidades. <span class="tono">Un mismo equipo.</span></h2>
+      </div>
+      <div class="cap__side" data-rise>
+        <p class="lede">
+          Cada proyecto combina varias especialidades. Las ejecutamos con un mismo equipo y un mismo método:
+          estudio, diseño, suministro, instalación, puesta en marcha, capacitación y mantenimiento.
+        </p>
+        <a class="link-arrow" href="/servicios/">Ver todos los servicios <Icon name="arrow" class="ico" /></a>
+      </div>
+    </div>
+
+    <ol class="cap__grid">
+      {areas.map((a, i) => (
+        <li class="esp" data-rise>
+          <img class="esp__foto" src={a.foto} alt="" loading="lazy" decoding="async" width="1200" height="800" />
+          <div class="esp__sombra" aria-hidden="true"></div>
+          <div class="esp__cuerpo">
+            <div class="esp__arriba">
+              <p class="esp__ceja"><span class="num">{dos(i + 1)}</span> {a.ceja}</p>
+              <svg class="esp__ic" viewBox="0 0 32 32" aria-hidden="true">
+                {a.id === 'seguridad' && <><rect x="3" y="10" width="18" height="12" rx="3" /><path d="M21 14l7-3v10l-7-3" /><circle cx="9" cy="16" r="1.6" /></>}
+                {a.id === 'infraestructura' && <><rect x="4" y="5" width="24" height="6" rx="1.5" /><rect x="4" y="13" width="24" height="6" rx="1.5" /><rect x="4" y="21" width="24" height="6" rx="1.5" /><path d="M8 8h3M8 16h3M8 24h3" /></>}
+                {a.id === 'electricidad' && <path d="M17.5 3 7 18h8l-1.5 11L25 13h-8z" />}
+                {a.id === 'construccion' && <path d="M4 28h24M7 28V12l9-6 9 6v16M12 28v-8h8v8M12 14h8" />}
+              </svg>
+            </div>
+            <div class="esp__abajo">
+              <h3 class="esp__t"><a class="esp__a" href={`/servicios/#${a.id}`}>{a.nombre}</a></h3>
+              <p class="esp__res">{a.resumen}</p>
+              <ul class="esp__serv" aria-label={`Servicios de ${a.nombre}`}>
+                {serviciosDe(a.id).slice(0, 4).map((s) => (
+                  <li><a href={`/servicios/${s.slug}/`}>{s.nombre}</a></li>
+                ))}
+              </ul>
+            </div>
+          </div>
+          <span class="esp__flecha" aria-hidden="true"><Icon name="arrow" /></span>
+        </li>
+      ))}
+    </ol>
+    <p class="cap__nota small">Fotografías ilustrativas de banco de imágenes.</p>
+  </div>
+</section>
+
+<style>
+  .cap {
+    background: var(--white);
+  }
+  .cap__side {
+    justify-self: end;
+    display: grid;
+    gap: 1rem;
+    justify-items: start;
+  }
+  .cap__grid {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(0.75rem, 1.3vw, 1.25rem);
+  }
+
+  /* Tarjeta: foto a sangre, sombra azul y marco fino interior */
+  .esp {
+    position: relative;
+    isolation: isolate;
+    min-height: clamp(21rem, 30vw, 27rem);
+    overflow: hidden;
+    border-radius: var(--radius);
+    background: var(--navy);
+    color: #fff;
+  }
+  .esp__foto {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    z-index: -2;
+    transition: transform 1.2s var(--ease-out);
+  }
+  .esp__sombra {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background:
+      linear-gradient(180deg, rgba(15, 34, 64, 0.5) 0%, rgba(15, 34, 64, 0.2) 35%, rgba(12, 27, 52, 0.9) 78%, rgba(10, 23, 45, 0.97) 100%);
+    transition: opacity 0.4s;
+  }
+  .esp::after {
+    /* marco interior, como el prototipo */
+    content: '';
+    position: absolute;
+    inset: 0.9rem;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 3px;
+    pointer-events: none;
+    transition: border-color 0.3s;
+  }
+  .esp__cuerpo {
+    position: relative;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 2rem;
+    padding: clamp(1.6rem, 2.6vw, 2.4rem);
+  }
+  .esp__arriba {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 1rem;
+  }
+  .esp__ceja {
+    display: flex;
+    align-items: baseline;
+    gap: 0.6rem;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+  .esp__ceja .num {
+    font-size: 0.85rem;
+    padding-bottom: 0.3rem;
+    border-bottom: 2px solid var(--orange-on-navy);
+  }
+  .esp__ic {
+    flex: none;
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0.6rem;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    background: rgba(10, 23, 45, 0.35);
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .esp__t {
+    font-size: clamp(1.6rem, 1rem + 1.5vw, 2.35rem);
+    line-height: 1.04;
+    letter-spacing: -0.03em;
+    max-width: 16ch;
+  }
+  .esp__a {
+    color: inherit;
+    text-decoration: none;
+  }
+  /* toda la tarjeta lleva al área */
+  .esp__a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+  }
+  .esp__a:focus-visible {
+    outline: none;
+  }
+  .esp:has(.esp__a:focus-visible) {
+    outline: 2px solid var(--orange);
+    outline-offset: 3px;
+  }
+  .esp__res {
+    margin-top: 0.6rem;
+    max-width: 34rem;
+    color: rgba(238, 242, 247, 0.82);
+    font-size: 0.98rem;
+  }
+  .esp__serv {
+    list-style: none;
+    margin: 1.1rem 0 0;
+    padding: 0.9rem 4rem 0 0;
+    border-top: 1px solid rgba(255, 255, 255, 0.2);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem 0;
+    font-size: 0.86rem;
+  }
+  .esp__serv li:not(:last-child)::after {
+    content: '·';
+    margin-inline: 0.55rem;
+    color: rgba(238, 242, 247, 0.5);
+  }
+  /* los servicios quedan por encima del enlace de la tarjeta */
+  .esp__serv a {
+    position: relative;
+    z-index: 2;
+    color: rgba(238, 242, 247, 0.9);
+    text-decoration: none;
+    background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+    transition:
+      background-size 0.3s var(--ease-out),
+      color 0.2s;
+  }
+  .esp__serv a:hover,
+  .esp__serv a:focus-visible {
+    color: #fff;
+    background-size: 100% 1px;
+  }
+  .esp__flecha {
+    position: absolute;
+    right: clamp(1.6rem, 2.6vw, 2.4rem);
+    bottom: clamp(1.6rem, 2.6vw, 2.4rem);
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 1px solid rgba(255, 255, 255, 0.45);
+    transition:
+      background-color 0.3s,
+      border-color 0.3s,
+      transform 0.4s var(--ease-out);
+  }
+  .esp__flecha :global(svg) {
+    width: 1.15rem;
+    height: 1.15rem;
+    rotate: -45deg;
+  }
+  @media (hover: hover) {
+    .esp:hover .esp__foto {
+      transform: scale(1.045);
+    }
+    .esp:hover .esp__sombra {
+      opacity: 0.88;
+    }
+    .esp:hover::after {
+      border-color: rgba(255, 255, 255, 0.32);
+    }
+    .esp:hover .esp__flecha {
+      background: var(--orange-strong);
+      border-color: var(--orange-strong);
+      transform: translate(2px, -2px);
+    }
+  }
+  .cap__nota {
+    margin-top: 1rem;
+    color: var(--ink-3);
+  }
+
+  @media (max-width: 56rem) {
+    .cap__side {
+      justify-self: start;
+    }
+  }
+  @media (max-width: 48rem) {
+    .cap__grid {
+      grid-template-columns: 1fr;
+    }
+    .esp__serv {
+      padding-right: 3.5rem;
+    }
+  }
+</style>

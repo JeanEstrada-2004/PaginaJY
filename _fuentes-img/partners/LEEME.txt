@@ -1,0 +1,9 @@
+Logotipos de partners (uso: identificar fabricantes representados y certificaciones del personal).
+Validar con J&Y la vigencia de cada relación y el permiso de uso de los logotipos antes de publicar.
+Fuentes (2026-11-29):
+- corning.svg, panduit.svg, siemon.svg, avaya.svg, tripplite.svg, cambium.svg: Wikimedia Commons (archivos de logotipo de cada empresa).
+- mircom.webp: Wikimedia Commons, "Mircom Group Logo.png" (baja resolución: reemplazar por el oficial).
+- televes.svg: sitio oficial televes.com.
+- sapling.webp: sitio oficial sapling-inc.com (versión blanca, pasada a gris oscuro).
+- napco.webp: web anterior de J&Y (img/Fondo/PARTNER_NAPCO.png).
+Faltan (se muestran como texto): Gerión, Arquero, Microhard, AMP NetConnect, Fibrefab.

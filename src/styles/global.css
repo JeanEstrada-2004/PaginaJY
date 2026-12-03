@@ -1,0 +1,568 @@
+/* ==========================================================================
+   J&Y · Infraestructura conectada
+   El lenguaje sale del logo: trazas de circuito paralelas, quiebres a 45° y
+   nodos en anillo. Azul marino como color principal, blanco y gris claro como
+   base, naranja para la acción y la conexión activa, verde lima solo en nodos.
+   ========================================================================== */
+
+:root {
+  /* Base clara */
+  --white: #ffffff;
+  --paper: #f1f4f7;
+  --line: #dce2e9;
+  --line-strong: #bac5d1;
+  --ink: #142f4d;
+  --ink-2: #3f4f66;
+  --ink-3: #5b6b80;
+  /* Segundo tono de los titulares (azul acero) */
+  --steel: #4a6d8f;
+  --steel-on-navy: #9fb6cc;
+  /* Azul marino */
+  --navy: #0f2240;
+  --navy-2: #17325c;
+  --blue: #1e4f91;
+  --on-navy: #eef2f7;
+  --on-navy-2: #a9b7cc;
+  --line-navy: rgba(169, 183, 204, 0.2);
+  /* Acción y conexión */
+  --orange: #d0673f; /* trazos y nodos */
+  --orange-strong: #b84a1c; /* fondos con texto blanco, texto sobre claro */
+  --orange-hover: #9e3f17;
+  --orange-on-navy: #f08a5f;
+  --orange-soft: rgba(208, 103, 63, 0.14);
+  /* Microacento del logo: solo anillos de nodo y estados activos */
+  --lime: #8cc63f;
+  --lime-ink: #4f7f1c;
+
+  /* Espacio */
+  --header-h: 4.75rem;
+  --gutter: clamp(1rem, 0.4rem + 2.6vw, 3rem);
+  --maxw: 84rem;
+  --section: clamp(4.5rem, 2.5rem + 6vw, 8.5rem);
+  --radius: 6px;
+  --radius-sm: 3px;
+
+  /* Tipografía */
+  --f-sans: 'Archivo Variable', 'Archivo', 'Segoe UI', system-ui, sans-serif;
+  /* Títulos: Manrope (opción C elegida el 2026-11-29); el texto sigue en Archivo */
+  --f-display: 'Manrope Variable', 'Manrope', 'Segoe UI', system-ui, sans-serif;
+  --f-code: 'JetBrains Mono', ui-monospace, 'Cascadia Mono', monospace;
+  --t-display: clamp(2.6rem, 1.3rem + 4.3vw, 5.1rem);
+  --t-h2: clamp(2rem, 1.35rem + 2.4vw, 3.5rem);
+  --t-h3: clamp(1.3rem, 1.1rem + 0.7vw, 1.7rem);
+  --t-lede: clamp(1.075rem, 1rem + 0.35vw, 1.3rem);
+  --t-body: clamp(1rem, 0.96rem + 0.15vw, 1.0625rem);
+  --t-small: 0.875rem;
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --shadow-1: 0 1px 2px rgba(14, 31, 59, 0.06), 0 8px 24px -14px rgba(0, 0, 0, 0.3);
+  --shadow-2: 0 2px 4px rgba(14, 31, 59, 0.06), 0 22px 44px -22px rgba(0, 0, 0, 0.3);
+
+  color-scheme: light;
+}
+
+@media (max-width: 64rem) {
+  :root {
+    --header-h: 4.25rem;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scroll-padding-top: calc(var(--header-h) + 1rem);
+  scrollbar-color: var(--line-strong) var(--paper);
+}
+
+body {
+  margin: 0;
+  background: var(--white);
+  color: var(--ink);
+  font-family: var(--f-sans);
+  font-size: var(--t-body);
+  font-stretch: 100%;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+
+img,
+svg {
+  display: block;
+  max-width: 100%;
+}
+img {
+  height: auto;
+}
+
+a {
+  color: inherit;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.22em;
+}
+
+::selection {
+  background: var(--navy);
+  color: var(--white);
+}
+
+:focus-visible {
+  outline: 2px solid var(--orange);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+input,
+textarea,
+select {
+  caret-color: var(--orange);
+  accent-color: var(--orange-strong);
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--f-display);
+  font-weight: 650;
+  font-stretch: 94%;
+  line-height: 1.06;
+  letter-spacing: -0.02em;
+  margin: 0;
+  text-wrap: balance;
+}
+
+p {
+  margin: 0;
+  text-wrap: pretty;
+}
+
+ul,
+ol {
+  margin: 0;
+  padding: 0;
+}
+
+.num {
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.i,
+.ico {
+  width: 1.1rem;
+  height: 1.1rem;
+  flex: none;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip {
+  position: absolute;
+  left: var(--gutter);
+  top: -4rem;
+  z-index: 100;
+  background: var(--navy);
+  color: var(--white);
+  padding: 0.75rem 1rem;
+  font-weight: 600;
+  border-radius: var(--radius-sm);
+}
+.skip:focus {
+  top: 0.5rem;
+}
+
+/* --------------------------------------------------------------------------
+   Layout
+   -------------------------------------------------------------------------- */
+
+.wrap {
+  width: min(100% - var(--gutter) * 2, var(--maxw));
+  margin-inline: auto;
+}
+
+.section {
+  padding-block: var(--section);
+}
+
+.paper {
+  background: var(--paper);
+}
+
+/* Banda azul marino; el dibujo del fondo lo pone scripts/fondos.ts */
+.navy {
+  background-color: var(--navy);
+  color: var(--on-navy);
+}
+
+/* --------------------------------------------------------------------------
+   Tipografía
+   -------------------------------------------------------------------------- */
+
+.t-display {
+  font-family: var(--f-display);
+  font-size: var(--t-display);
+  font-weight: 640;
+  font-stretch: 92%;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+
+.t-h2 {
+  font-size: var(--t-h2);
+}
+
+.t-h3 {
+  font-size: var(--t-h3);
+  letter-spacing: -0.012em;
+}
+
+.lede {
+  font-size: var(--t-lede);
+  line-height: 1.55;
+  color: var(--ink-2);
+  max-width: 40rem;
+}
+.navy .lede {
+  color: var(--on-navy-2);
+}
+
+.muted {
+  color: var(--ink-3);
+}
+.navy .muted {
+  color: var(--on-navy-2);
+}
+
+.small {
+  font-size: var(--t-small);
+}
+
+/* Encabezado de sección: título + texto, alineados a la retícula */
+.sec-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  gap: 1.5rem clamp(2rem, 6vw, 6rem);
+  align-items: end;
+  margin-bottom: clamp(2.5rem, 2rem + 2.5vw, 4.5rem);
+}
+.sec-head .lede {
+  justify-self: end;
+}
+/* Ceja: etiqueta corta sobre el titular, con su trazo */
+.ceja {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  margin-bottom: clamp(0.9rem, 1.6vw, 1.3rem);
+  color: var(--orange-strong);
+  font-size: 0.76rem;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+.ceja::before {
+  content: '';
+  flex: none;
+  width: 1.75rem;
+  height: 1px;
+  background: currentColor;
+}
+.navy .ceja {
+  color: var(--orange-on-navy);
+}
+
+/* Titular de sección en dos tonos: la segunda línea en azul acero */
+.t-sec {
+  font-size: clamp(2.3rem, 1.15rem + 3.1vw, 4.3rem);
+  font-weight: 650;
+  line-height: 1;
+  letter-spacing: -0.035em;
+  text-wrap: initial;
+}
+.t-sec .tono {
+  display: block;
+  color: var(--steel);
+}
+.navy .t-sec .tono {
+  color: var(--steel-on-navy);
+}
+
+@media (max-width: 56rem) {
+  .sec-head {
+    grid-template-columns: 1fr;
+  }
+  .sec-head .lede {
+    justify-self: start;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Botones
+   -------------------------------------------------------------------------- */
+
+.btn {
+  --btn-bg: var(--orange-strong);
+  --btn-fg: var(--white);
+  --btn-bd: transparent;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  min-height: 3.1rem;
+  padding: 0.7rem 1.35rem;
+  background: var(--btn-bg);
+  color: var(--btn-fg);
+  border: 1px solid var(--btn-bd);
+  border-radius: var(--radius);
+  font: inherit;
+  font-weight: 600;
+  font-size: 1rem;
+  line-height: 1.2;
+  text-decoration: none;
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    background-color 0.2s,
+    color 0.2s,
+    border-color 0.2s,
+    transform 0.3s var(--ease-out),
+    box-shadow 0.3s var(--ease-out);
+}
+.btn svg {
+  width: 1.2rem;
+  height: 1.2rem;
+  flex: none;
+}
+.btn:hover {
+  --btn-bg: var(--orange-hover);
+  transform: translateY(-1px);
+  box-shadow: 0 10px 22px -14px rgba(0, 0, 0, 0.3);
+}
+.btn:active {
+  transform: translateY(0);
+  box-shadow: none;
+}
+.btn--outline {
+  --btn-bg: transparent;
+  --btn-fg: var(--ink);
+  --btn-bd: var(--line-strong);
+}
+.btn--outline:hover {
+  --btn-bg: var(--white);
+  --btn-bd: var(--ink);
+}
+.navy .btn--outline {
+  --btn-fg: var(--on-navy);
+  --btn-bd: rgba(238, 242, 247, 0.35);
+}
+.navy .btn--outline:hover {
+  --btn-bg: rgba(238, 242, 247, 0.08);
+  --btn-bd: var(--on-navy);
+}
+.btn--navy {
+  --btn-bg: var(--navy);
+}
+.btn--navy:hover {
+  --btn-bg: var(--blue);
+}
+.btn--sm {
+  min-height: 2.6rem;
+  padding: 0.5rem 1rem;
+  font-size: 0.95rem;
+}
+
+.link-arrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-weight: 600;
+  text-decoration: none;
+  color: inherit;
+  white-space: nowrap;
+  background: linear-gradient(currentColor, currentColor) 0 100% / 100% 1px no-repeat;
+  padding-bottom: 2px;
+  transition: gap 0.3s var(--ease-out), color 0.2s;
+}
+.link-arrow:hover {
+  gap: 0.75rem;
+  color: var(--orange-strong);
+}
+.navy .link-arrow:hover {
+  color: var(--orange-on-navy);
+}
+
+/* --------------------------------------------------------------------------
+   Etiqueta técnica: código en mono + nombre. Identifica; nunca decora.
+   -------------------------------------------------------------------------- */
+
+.tag {
+  display: inline-flex;
+  align-items: stretch;
+  background: var(--white);
+  color: var(--ink);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  font-weight: 560;
+  font-size: 0.85rem;
+  line-height: 1;
+  white-space: nowrap;
+  box-shadow: 0 6px 16px -10px rgba(0, 0, 0, 0.3);
+}
+.tag__code {
+  font-family: var(--f-code);
+  font-weight: 600;
+  font-size: 0.72rem;
+  padding: 0.45rem 0.5rem;
+  background: var(--navy);
+  color: var(--white);
+  display: flex;
+  align-items: center;
+}
+.tag__name {
+  padding: 0.45rem 0.6rem;
+  display: flex;
+  align-items: center;
+}
+.tag.is-live {
+  border-color: var(--orange);
+}
+.tag.is-live .tag__code {
+  background: var(--orange-strong);
+}
+
+/* Chip: sistema o categoría en una tarjeta */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.3rem 0.65rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--white);
+  font-size: 0.8125rem;
+  font-weight: 550;
+  color: var(--ink-2);
+  line-height: 1.2;
+  text-decoration: none;
+  white-space: nowrap;
+}
+a.chip {
+  transition: border-color 0.2s, color 0.2s;
+}
+a.chip:hover {
+  border-color: var(--orange);
+  color: var(--ink);
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  list-style: none;
+}
+
+/* --------------------------------------------------------------------------
+   Nodo de circuito: el anillo del logo
+   -------------------------------------------------------------------------- */
+
+.node {
+  display: inline-block;
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 50%;
+  border: 2px solid var(--orange);
+  background: var(--white);
+  flex: none;
+}
+.node--lime {
+  border-color: var(--lime);
+}
+.navy .node {
+  background: var(--navy);
+}
+
+/* --------------------------------------------------------------------------
+   Tarjeta
+   -------------------------------------------------------------------------- */
+
+.card {
+  position: relative;
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  transition:
+    border-color 0.25s,
+    box-shadow 0.4s var(--ease-out),
+    transform 0.4s var(--ease-out);
+}
+a.card {
+  text-decoration: none;
+  color: inherit;
+  display: block;
+}
+a.card:hover {
+  border-color: var(--line-strong);
+  box-shadow: var(--shadow-2);
+  transform: translateY(-3px);
+}
+
+/* Ruta de migas */
+.crumbs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  list-style: none;
+  font-size: var(--t-small);
+  color: var(--ink-3);
+}
+.crumbs li + li::before {
+  content: '/';
+  margin-right: 0.35rem;
+  color: var(--line-strong);
+}
+.crumbs a {
+  text-decoration: none;
+}
+.crumbs a:hover {
+  color: var(--ink);
+  text-decoration: underline;
+}
+
+/* --------------------------------------------------------------------------
+   Revelados: visibles por defecto; ocultos solo con JS y movimiento permitido
+   -------------------------------------------------------------------------- */
+
+.motion-ok [data-rise] {
+  opacity: 0;
+  transform: translateY(1.25rem);
+}
+.motion-ok [data-wipe] {
+  clip-path: inset(0 100% 0 0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

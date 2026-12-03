@@ -1,0 +1,209 @@
+---
+import Icon from './Icon.astro';
+import { EMPRESA, waLink } from '../data/site';
+interface Props {
+  title?: string;
+  text?: string;
+  /** Mensaje inicial de WhatsApp. */
+  wa?: string;
+  /** Etiqueta sobre el titular y segunda línea en otro tono (estilo del Home). */
+  ceja?: string;
+  tono?: string;
+  /** Home: contacto comercial a la derecha y el soporte a clientes en una franja aparte. */
+  soporte?: boolean;
+}
+const {
+  title = '¿Qué necesita instalar?',
+  text = 'Cuéntenos el proyecto en un mensaje: el tipo de edificio, los sistemas y la ciudad. Un ingeniero le responde para coordinar una visita técnica o una propuesta.',
+  wa,
+  ceja,
+  tono,
+  soporte = false,
+} = Astro.props;
+---
+<section class="cta navy" data-fondo="circuito" aria-labelledby="cta-title">
+  <div class="wrap cta__grid">
+    <div>
+      {ceja && <p class="ceja">{ceja}</p>}
+      <h2 id="cta-title" class:list={['t-h2 cta__title', { 't-sec': tono }]} data-wipe>
+        {title}{tono && <> <span class="tono">{tono}</span></>}
+      </h2>
+      <p class="lede cta__lede" data-rise>{text}</p>
+      <div class="cta__actions" data-rise>
+        <a class="btn" href={waLink(wa)} target="_blank" rel="noopener"><Icon name="whatsapp" /> Escríbanos por WhatsApp</a>
+        <a class="btn btn--outline" href={EMPRESA.telefonoHref}><Icon name="phone" /> {EMPRESA.telefono}</a>
+      </div>
+    </div>
+    {soporte ? (
+      <aside class="cta__side cta__side--com" data-rise aria-label="Contacto comercial">
+        <p class="cta__k">Contacto comercial</p>
+        <a class="cta__tel" href={EMPRESA.telefonoHref}>{EMPRESA.telefono}</a>
+        {EMPRESA.correos.map((c) => <a class="cta__mail" href={`mailto:${c}`}>{c}</a>)}
+        <p class="cta__lugar">Arequipa, Perú<br />{EMPRESA.horario}</p>
+      </aside>
+    ) : (
+    <aside class="cta__side" data-rise>
+      <div class="cta__block">
+        <h3 class="cta__h">Correo</h3>
+        {EMPRESA.correos.map((c) => <p><a href={`mailto:${c}`}>{c}</a></p>)}
+      </div>
+      <div class="cta__block">
+        <h3 class="cta__h">¿Ya es cliente?</h3>
+        <p>Para soporte de un sistema instalado, genere un ticket.</p>
+        <p><a class="link-arrow" href="/helpdesk/"><Icon name="ticket" class="ico" /> HelpDesk clientes</a></p>
+      </div>
+    </aside>
+    )}
+  </div>
+</section>
+{soporte && (
+  <section class="sop" aria-labelledby="sop-title">
+    <div class="wrap sop__fila">
+      <div class="sop__txt">
+        <span class="sop__ic" aria-hidden="true"><Icon name="ticket" /></span>
+        <div>
+          <h2 id="sop-title" class="sop__t">¿Ya es cliente?</h2>
+          <p>Solicite soporte para un sistema instalado y consulte sus tickets.</p>
+        </div>
+      </div>
+      <a class="link-arrow" href="/helpdesk/">Acceder al HelpDesk <Icon name="arrow" class="ico" /></a>
+    </div>
+  </section>
+)}
+
+<style>
+  .cta {
+    padding-block: var(--section);
+  }
+  .cta__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 0.6fr);
+    gap: clamp(2rem, 6vw, 6rem);
+    align-items: end;
+  }
+  .cta__title {
+    color: var(--on-navy);
+    max-width: 16ch;
+  }
+  .cta__title.t-sec {
+    max-width: none;
+  }
+  .cta__lede {
+    margin-top: 1.25rem;
+  }
+  .cta__actions {
+    margin-top: 2rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+  .cta__side {
+    display: grid;
+    gap: 1.75rem;
+    padding-left: clamp(0rem, 2vw, 2rem);
+    border-left: 1px solid var(--line-navy);
+  }
+  .cta__h {
+    font-size: 0.95rem;
+    font-weight: 600;
+    letter-spacing: 0;
+    color: var(--on-navy);
+    margin-bottom: 0.4rem;
+  }
+  .cta__block p {
+    color: var(--on-navy-2);
+    font-size: 0.95rem;
+    overflow-wrap: anywhere;
+  }
+  .cta__block a {
+    color: var(--on-navy);
+  }
+  .cta__block .link-arrow {
+    margin-top: 0.5rem;
+  }
+  /* Contacto comercial (Home) */
+  .cta__side--com {
+    gap: 0.45rem;
+    align-content: end;
+  }
+  .cta__k {
+    margin-bottom: 0.5rem;
+    color: var(--orange-on-navy);
+    font-size: 0.74rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+  .cta__tel {
+    font-family: var(--f-display);
+    font-size: clamp(1.6rem, 1.1rem + 1.2vw, 2.3rem);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: var(--on-navy);
+    text-decoration: none;
+    margin-bottom: 0.4rem;
+  }
+  .cta__tel:hover {
+    color: var(--orange-on-navy);
+  }
+  .cta__mail {
+    color: var(--on-navy);
+    font-size: 0.95rem;
+    overflow-wrap: anywhere;
+  }
+  .cta__lugar {
+    margin-top: 0.9rem;
+    color: var(--on-navy-2);
+    font-size: 0.92rem;
+  }
+
+  /* Franja de soporte, separada del contacto comercial */
+  .sop {
+    background: #e6ecf2;
+    padding-block: clamp(1.25rem, 2.5vw, 1.75rem);
+  }
+  .sop__fila {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem 2rem;
+  }
+  .sop__txt {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+  .sop__ic {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 1px solid var(--line-strong);
+    color: var(--ink);
+  }
+  .sop__ic :global(svg) {
+    width: 1.3rem;
+    height: 1.3rem;
+  }
+  .sop__t {
+    font-size: 1.1rem;
+    letter-spacing: -0.01em;
+  }
+  .sop__txt p {
+    color: var(--ink-2);
+    font-size: 0.95rem;
+  }
+
+  @media (max-width: 56rem) {
+    .cta__grid {
+      grid-template-columns: 1fr;
+    }
+    .cta__side {
+      border-left: 0;
+      padding-left: 0;
+      border-top: 1px solid var(--line-navy);
+      padding-top: 1.75rem;
+    }
+  }
+</style>

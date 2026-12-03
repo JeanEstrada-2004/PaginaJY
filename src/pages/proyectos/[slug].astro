@@ -1,0 +1,286 @@
+---
+// Caso de estudio: plantilla para cada cliente del registro. Los casos
+// destacados tienen contexto redactado; el resto muestra solo lo registrado.
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import ProjectCard from '../../components/ProjectCard.astro';
+import Cta from '../../components/Cta.astro';
+import { PROYECTOS, fotoProyecto, sectorDe, servicio, type ProyectoFicha } from '../../data/catalogo';
+
+export function getStaticPaths() {
+  return PROYECTOS.map((p) => ({ params: { slug: p.slug }, props: { p } }));
+}
+interface Props {
+  p: ProyectoFicha;
+}
+const { p } = Astro.props;
+const sector = sectorDe(p.sector);
+const foto = fotoProyecto(p);
+const sistemas = p.sistemas.map((s) => servicio(s)!).filter(Boolean);
+const titulo = p.destacado?.titulo ?? p.trabajos[0];
+const relacionados = PROYECTOS.filter((x) => x.slug !== p.slug && x.sector === p.sector).slice(0, 3);
+---
+<Base title={p.cliente} current="/proyectos/" description={`${p.cliente}: ${p.trabajos.join('; ')}`.slice(0, 158)}>
+  <section class="ch navy">
+    <div class="ch__media" aria-hidden="true" data-depth>
+      <img src={foto.src} alt="" width="1600" height="1067" loading="eager" />
+    </div>
+    <div class="wrap ch__inner">
+      <nav aria-label="Ruta">
+        <ol class="crumbs">
+          <li><a href="/">Inicio</a></li>
+          <li><a href="/proyectos/">Proyectos</a></li>
+          <li><a href={`/proyectos/?sector=${p.sector}`}>{sector.nombre}</a></li>
+        </ol>
+      </nav>
+      <p class="ch__client" data-rise>{p.cliente}</p>
+      <h1 class="t-display ch__title" data-wipe>{titulo}</h1>
+      <dl class="ch__facts" data-rise>
+        <div><dt>Sector</dt><dd>{sector.nombre}</dd></div>
+        {p.lugar && <div><dt>Ubicación</dt><dd>{p.lugar}</dd></div>}
+        <div><dt>Categoría</dt><dd>{p.categoria}</dd></div>
+        {sistemas.length > 0 && <div><dt>Sistemas</dt><dd>{sistemas.length}</dd></div>}
+      </dl>
+    </div>
+    <p class="wrap ch__credit small">Fotografía ilustrativa de banco de imágenes; no corresponde al proyecto.</p>
+  </section>
+
+  <section class="cb section">
+    <div class="wrap cb__grid">
+      <div class="cb__main">
+        {p.destacado && (
+          <>
+            <h2 class="cb__h">Contexto</h2>
+            <p class="cb__lead" data-rise>{p.destacado.contexto}</p>
+          </>
+        )}
+        <h2 class="cb__h">{p.trabajos.length === 1 ? 'Trabajo realizado' : 'Trabajos realizados'}</h2>
+        <ol class="cb__works">
+          {p.trabajos.map((t) => (
+            <li data-rise><span class="node" aria-hidden="true"></span><span>{t}</span></li>
+          ))}
+        </ol>
+        <div class="cb__pending">
+          <h2 class="cb__h">Galería</h2>
+          <p>Las fotografías reales de este proyecto se agregarán cuando la empresa las facilite. No mostramos imágenes de banco como si fueran del proyecto.</p>
+        </div>
+      </div>
+
+      <aside class="cb__side">
+        {sistemas.length > 0 && (
+          <div class="card cb__card">
+            <h2 class="cb__sh">Sistemas integrados</h2>
+            <ul class="cb__sys">
+              {sistemas.map((s) => (
+                <li>
+                  <a href={`/servicios/${s.slug}/`}><span class="cb__code">{s.codigo}</span> {s.nombre} <Icon name="arrow" class="ico" /></a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+        <div class="card cb__card">
+          <h2 class="cb__sh">¿Un proyecto parecido?</h2>
+          <p class="cb__p">Cuéntenos el edificio, los sistemas y la ciudad; le respondemos para coordinar una visita técnica.</p>
+          <a class="btn btn--sm" href={`/contacto/`}>Hablar con un ingeniero</a>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  {relacionados.length > 0 && (
+    <section class="more section paper" aria-labelledby="more-t">
+      <div class="wrap">
+        <div class="more__head">
+          <h2 id="more-t" class="t-h2" data-wipe>Más proyectos en {sector.nombre.toLowerCase()}</h2>
+          <a class="link-arrow" href={`/proyectos/?sector=${p.sector}`}>Ver todos <Icon name="arrow" class="ico" /></a>
+        </div>
+        <div class="more__grid">
+          {relacionados.map((r) => <div data-rise><ProjectCard p={r} /></div>)}
+        </div>
+      </div>
+    </section>
+  )}
+
+  <Cta />
+</Base>
+
+<style>
+  .ch {
+    position: relative;
+    overflow: hidden;
+    padding-block: clamp(3rem, 2rem + 5vw, 7rem) 1.5rem;
+  }
+  .ch__media {
+    position: absolute;
+    inset: 0;
+    view-transition-name: foto-caso;
+  }
+  .ch__media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0.32;
+  }
+  .ch__media::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, var(--navy) 18%, rgba(15, 34, 64, 0.72) 60%, rgba(15, 34, 64, 0.45));
+  }
+  .ch__inner {
+    position: relative;
+  }
+  .ch .crumbs,
+  .ch .crumbs a {
+    color: var(--on-navy-2);
+  }
+  .ch__client {
+    margin-top: 2rem;
+    font-weight: 600;
+    color: var(--orange-on-navy);
+  }
+  .ch__title {
+    margin-top: 0.75rem;
+    color: var(--on-navy);
+    font-size: clamp(2.2rem, 1.3rem + 3vw, 4.1rem);
+    max-width: 22ch;
+  }
+  .ch__facts {
+    margin: clamp(2rem, 4vw, 3rem) 0 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem clamp(2rem, 4vw, 4rem);
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--line-navy);
+  }
+  .ch__facts dt {
+    font-size: 0.8rem;
+    color: var(--on-navy-2);
+  }
+  .ch__facts dd {
+    margin: 0.2rem 0 0;
+    font-weight: 600;
+    color: var(--on-navy);
+  }
+  .ch__credit {
+    position: relative;
+    margin-top: clamp(2.5rem, 4vw, 4rem);
+    color: var(--on-navy-2);
+  }
+
+  .cb__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.65fr);
+    gap: clamp(2rem, 5vw, 5rem);
+    align-items: start;
+  }
+  .cb__h {
+    font-size: 0.95rem;
+    font-weight: 600;
+    letter-spacing: 0;
+    color: var(--orange-strong);
+    margin: 0 0 1rem;
+  }
+  .cb__lead {
+    font-size: clamp(1.2rem, 1rem + 0.7vw, 1.6rem);
+    line-height: 1.45;
+    letter-spacing: -0.01em;
+    max-width: 40ch;
+    margin-bottom: clamp(2.5rem, 4vw, 3.5rem);
+  }
+  .cb__works {
+    list-style: none;
+    border-top: 1px solid var(--line-strong);
+    margin-bottom: clamp(2.5rem, 4vw, 3.5rem);
+  }
+  .cb__works li {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 1rem;
+    align-items: baseline;
+    padding: 1rem 0;
+    border-bottom: 1px solid var(--line);
+    font-size: 1.05rem;
+  }
+  .cb__pending {
+    padding: 1.5rem;
+    border: 1px dashed var(--line-strong);
+    border-radius: var(--radius);
+    color: var(--ink-2);
+  }
+  .cb__pending .cb__h {
+    color: var(--ink-3);
+    margin-bottom: 0.5rem;
+  }
+  .cb__side {
+    position: sticky;
+    top: calc(var(--header-h) + 1.5rem);
+    display: grid;
+    gap: 1rem;
+  }
+  .cb__card {
+    padding: 1.4rem;
+  }
+  .cb__sh {
+    font-size: 1.1rem;
+    margin-bottom: 0.9rem;
+  }
+  .cb__sys {
+    list-style: none;
+  }
+  .cb__sys a {
+    display: grid;
+    grid-template-columns: 3.2rem 1fr auto;
+    gap: 0.6rem;
+    align-items: center;
+    padding: 0.6rem 0;
+    border-top: 1px solid var(--line);
+    text-decoration: none;
+    font-weight: 550;
+    font-size: 0.95rem;
+  }
+  .cb__sys a:hover {
+    color: var(--orange-strong);
+  }
+  .cb__code {
+    font-family: var(--f-code);
+    font-size: 0.7rem;
+    font-weight: 600;
+    color: var(--ink-3);
+  }
+  .cb__p {
+    color: var(--ink-2);
+    font-size: 0.95rem;
+    margin-bottom: 1rem;
+  }
+  .more__head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: end;
+    gap: 1rem;
+    margin-bottom: 2rem;
+  }
+  .more__grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.25rem;
+  }
+  @media (max-width: 60rem) {
+    .cb__grid {
+      grid-template-columns: 1fr;
+    }
+    .cb__side {
+      position: static;
+    }
+    .more__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 38rem) {
+    .more__grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

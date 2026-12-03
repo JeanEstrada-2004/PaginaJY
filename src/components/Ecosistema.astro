@@ -1,0 +1,305 @@
+---
+// Ecosistema J&Y: el isotipo hecho maqueta (Blender), con las cuatro
+// especialidades. Primero se ve el render; el 3D lo reemplaza sin que se note
+// (misma cámara) y entra con pulsos por las pistas y un barrido por cada zona.
+// Los rótulos y sus cables están en el HTML: sin JavaScript o sin 3D quedan
+// sobre el render, en el mismo lugar.
+import { Image } from 'astro:assets';
+import render from '../assets/ecosistema/ecosistema_jy_render.webp';
+import { ZONAS, RENDER, cable, enCuadro } from '../scripts/ecosistema/datos';
+
+interface Props {
+  /** Laboratorio: no reproduce la entrada solo y expone el montaje. */
+  lab?: boolean;
+  /** Laboratorio: otro GLB (p. ej. el original sin comprimir). */
+  glb?: string;
+}
+const { lab = false, glb } = Astro.props;
+
+const rotulos = ZONAS.map((z, i) => {
+  const p = enCuadro(z.punto);
+  const b = { x: (p.x / 100) * RENDER.w, y: (p.y / 100) * RENDER.h };
+  const a = { x: (z.rotulo.x / 100) * RENDER.w, y: (z.rotulo.y / 100) * RENDER.h };
+  return { ...z, i, b, d: cable(a, b, z.rotulo.de.startsWith('arriba')) };
+});
+---
+<div class="eco" data-eco data-eco-lab={lab ? '' : undefined} data-eco-glb={glb}>
+  <div class="eco__cuadro" data-eco-cuadro>
+    <Image
+      src={render}
+      class="eco__img"
+      widths={[640, 1000, 1400, 2000]}
+      sizes="(max-width: 52rem) 100vw, (max-width: 74rem) 90vw, 58vw"
+      loading="eager"
+      fetchpriority="high"
+      alt="Maqueta del isotipo de J&Y: la C naranja con la sala de seguridad electrónica y la J azul con el centro de datos, los tableros eléctricos y la obra civil, unidas por pistas de circuito"
+    />
+    <canvas class="eco__lienzo" data-eco-lienzo aria-hidden="true"></canvas>
+    <svg class="eco__cables" viewBox={`0 0 ${RENDER.w} ${RENDER.h}`} aria-hidden="true">
+      {rotulos.map((r) => (
+        <g class="cab" style={`--t:${r.t}ms`}>
+          <path class="cab__l" d={r.d} pathLength="1" data-eco-cable={r.id} />
+          <g class="cab__n" data-eco-nodo={r.id} transform={`translate(${r.b.x.toFixed(1)} ${r.b.y.toFixed(1)})`}>
+            <circle class="cab__halo" r="26" />
+            <circle class="cab__p" r="9" />
+          </g>
+        </g>
+      ))}
+    </svg>
+  </div>
+  <ul class="eco__rot" aria-label="Especialidades">
+      {rotulos.map((r) => (
+        <li
+          class:list={['rot', `rot--${r.rotulo.de}`]}
+          style={`left:${r.rotulo.x}%;top:${r.rotulo.y}%;--t:${r.t}ms`}
+        >
+          <a class="rot__a" href={r.href} data-eco-zona={r.id}>
+            <svg class="rot__ic" viewBox="0 0 32 32" aria-hidden="true">
+              {r.slug === 'seguridad' && <><rect x="3" y="10" width="18" height="12" rx="3" /><path d="M21 14l7-3v10l-7-3" /><circle cx="9" cy="16" r="1.6" /></>}
+              {r.slug === 'infraestructura' && <><rect x="4" y="5" width="24" height="6" rx="1.5" /><rect x="4" y="13" width="24" height="6" rx="1.5" /><rect x="4" y="21" width="24" height="6" rx="1.5" /><path d="M8 8h3M8 16h3M8 24h3" /></>}
+              {r.slug === 'electricidad' && <><path d="M17.5 3 7 18h8l-1.5 11L25 13h-8z" /></>}
+              {r.slug === 'construccion' && <><path d="M4 28h24M7 28V12l9-6 9 6v16M12 28v-8h8v8M12 14h8" /></>}
+            </svg>
+            <span>{r.titulo[0]}<br />{r.titulo[1]}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+</div>
+
+<script>
+  import { iniciar } from '../scripts/ecosistema/cargador';
+  const raiz = document.querySelector<HTMLElement>('[data-eco]');
+  if (raiz) iniciar(raiz);
+</script>
+
+<style>
+  .eco {
+    --eco-tinta: #142f4d;
+    --eco-naranja: #c45122;
+    position: relative;
+    /* los rótulos escalan con el modelo, no con la ventana */
+    container-type: inline-size;
+  }
+  .eco__cuadro {
+    position: relative;
+    aspect-ratio: 2000 / 1800;
+  }
+  .eco__img,
+  .eco__lienzo,
+  .eco__cables {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .eco__img {
+    object-fit: contain;
+    transition: opacity 0.35s ease;
+    /* el render de Blender es más pálido que el 3D (ajustado para el fondo claro):
+       se acerca a su contraste para que el cambio no se note */
+    filter: brightness(0.9) contrast(1.15) saturate(1.1);
+  }
+  .eco__lienzo {
+    opacity: 0;
+    transition: opacity 0.35s ease;
+  }
+  .eco:global(.is-3d) .eco__lienzo {
+    opacity: 1;
+  }
+  .eco:global(.is-3d) .eco__img {
+    opacity: 0;
+  }
+  .eco__cables {
+    overflow: visible;
+    pointer-events: none;
+  }
+
+  /* Cables de los rótulos */
+  .cab__l {
+    fill: none;
+    stroke: var(--eco-naranja);
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 1;
+    vector-effect: non-scaling-stroke;
+    transition: opacity 0.25s;
+  }
+  .cab__p {
+    fill: #fff;
+    stroke: var(--eco-naranja);
+    stroke-width: 5;
+  }
+  .cab__halo {
+    fill: var(--eco-naranja);
+    opacity: 0;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+
+  /* Rótulos */
+  /* fuera del cuadro del lienzo (que se mide para el 3D), pero encima y del mismo tamaño */
+  .eco__rot {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    aspect-ratio: 2000 / 1800;
+    pointer-events: none;
+  }
+  .rot {
+    position: absolute;
+    translate: 0 -50%;
+    pointer-events: auto;
+  }
+  /* el punto (left/top) es donde entra el cable */
+  .rot--der {
+    translate: -100% -50%;
+  }
+  .rot--arriba-der {
+    translate: calc(-100% + 1.4rem) 0;
+  }
+  .rot__a {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    padding: 0.55rem 0.95rem 0.55rem 0.6rem;
+    border: 1px solid rgba(20, 47, 77, 0.16);
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.92);
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+    box-shadow:
+      0 1px 2px rgba(20, 47, 77, 0.06),
+      0 12px 28px -14px rgba(20, 47, 77, 0.45);
+    color: var(--eco-tinta);
+    font-size: clamp(0.72rem, 1.85cqi, 0.95rem);
+    font-weight: 600;
+    line-height: 1.2;
+    text-decoration: none;
+    white-space: nowrap;
+    transition:
+      translate 0.3s var(--ease-out),
+      border-color 0.2s,
+      box-shadow 0.2s;
+  }
+  .rot__ic {
+    flex: none;
+    width: 2.1em;
+    height: 2.1em;
+    padding: 0.4em;
+    border-radius: 7px;
+    background: #edf2f7;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition:
+      background-color 0.2s,
+      color 0.2s;
+  }
+  .rot__a:is(:hover, :focus-visible) {
+    translate: 0 -2px;
+    border-color: rgba(196, 81, 34, 0.55);
+    box-shadow:
+      0 1px 2px rgba(20, 47, 77, 0.06),
+      0 16px 32px -14px rgba(196, 81, 34, 0.5);
+  }
+  .rot__a:is(:hover, :focus-visible) .rot__ic {
+    background: var(--eco-naranja);
+    color: #fff;
+  }
+  .rot__a:focus-visible {
+    outline: 2px solid var(--eco-naranja);
+    outline-offset: 3px;
+  }
+  /* señalar un rótulo destaca su cable */
+  .eco:has(.rot__a:is(:hover, :focus-visible)) .cab__l {
+    opacity: 0.35;
+  }
+  .eco:has([data-eco-zona='TIC']:is(:hover, :focus-visible)) .cab:nth-child(1) .cab__l,
+  .eco:has([data-eco-zona='SEGURIDAD']:is(:hover, :focus-visible)) .cab:nth-child(2) .cab__l,
+  .eco:has([data-eco-zona='ELECTRICIDAD']:is(:hover, :focus-visible)) .cab:nth-child(3) .cab__l,
+  .eco:has([data-eco-zona='CIVIL']:is(:hover, :focus-visible)) .cab:nth-child(4) .cab__l {
+    opacity: 1;
+  }
+
+  /* Entrada (con 3D: al llegar el pulso a cada zona; sin 3D: al cargar) */
+  :global(.h3d-3d) .eco:not(:global(.is-entra)) :is(.cab, .rot) {
+    visibility: hidden;
+  }
+  :global(.motion-ok) .eco:global(.is-entra) .cab__l {
+    animation: eco-traza 0.55s cubic-bezier(0.3, 0.7, 0.3, 1) calc(var(--t) + 120ms) both;
+  }
+  :global(.motion-ok) .eco:global(.is-entra) .cab__n {
+    animation: eco-aparece 0.3s ease-out var(--t) both;
+  }
+  :global(.motion-ok) .eco:global(.is-entra) .cab__halo {
+    animation: eco-onda 0.9s ease-out var(--t) both;
+  }
+  :global(.motion-ok) .eco:global(.is-entra) .rot__a {
+    animation: eco-rotulo 0.5s var(--ease-out) calc(var(--t) + 420ms) both;
+  }
+  @keyframes eco-traza {
+    from {
+      stroke-dashoffset: 1;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+  @keyframes eco-aparece {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes eco-onda {
+    from {
+      opacity: 0.45;
+      scale: 0.3;
+    }
+    to {
+      opacity: 0;
+      scale: 1.6;
+    }
+  }
+  @keyframes eco-rotulo {
+    from {
+      opacity: 0;
+      translate: 0 6px;
+    }
+  }
+
+  /* Celular y tablet vertical: los rótulos bajan a una lista; quedan los puntos */
+  @media (max-width: 52rem) {
+    .cab__l {
+      display: none;
+    }
+    .eco__rot {
+      position: static;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.55rem;
+      width: auto;
+      aspect-ratio: auto;
+      margin-top: 0.75rem;
+      pointer-events: auto;
+    }
+    .rot,
+    .rot[class*='rot--'] {
+      position: static;
+      translate: none;
+    }
+    .rot__a {
+      height: 100%;
+      white-space: normal;
+      padding: 0.6rem;
+      font-size: 0.85rem;
+    }
+  }
+</style>

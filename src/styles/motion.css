@@ -1,0 +1,125 @@
+/* ==========================================================================
+   Movimiento: «la señal viaja».
+   Pasar el mouse enciende el circuito de cada cosa; cambiar de página conserva
+   la imagen. Los efectos de puntero se activan en scripts/motion.ts, solo con
+   mouse y con movimiento permitido (clase .pointer-fx).
+   ========================================================================== */
+
+/* ---------- Transición entre páginas (navegadores compatibles) ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+  .hdr {
+    view-transition-name: cabecera;
+  }
+  .wa-float {
+    view-transition-name: whatsapp;
+  }
+  ::view-transition-old(root) {
+    animation: vt-sale 0.18s ease-out both;
+  }
+  ::view-transition-new(root) {
+    animation: vt-entra 0.42s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  ::view-transition-group(foto-caso) {
+    animation-duration: 0.6s;
+    animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  ::view-transition-old(foto-caso),
+  ::view-transition-new(foto-caso) {
+    height: 100%;
+    width: 100%;
+    object-fit: cover;
+    overflow: clip;
+  }
+}
+@keyframes vt-sale {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes vt-entra {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+/* ---------- Fondos vivos (scripts/fondos.ts) ---------- */
+.navy {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+}
+.fondo {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+/* en secciones más altas que la pantalla el lienzo queda fijo mientras se recorren */
+.fondo canvas {
+  position: sticky;
+  top: 0;
+  display: block;
+  width: 100%;
+  height: min(100%, 100svh);
+}
+
+/* ---------- Botones: atracción ligera hacia el cursor ---------- */
+.pointer-fx .btn {
+  translate: var(--mx, 0px) var(--my, 0px);
+}
+.btn > svg {
+  transition: transform 0.35s var(--ease-out);
+}
+.pointer-fx .btn:hover > svg:last-child:not(:first-child) {
+  transform: translateX(4px);
+}
+
+/* ---------- Placas: luz que sigue al cursor ---------- */
+.pointer-fx :is(.pm__item, .int__item, .comp__item, .cb__card, .net__core) {
+  isolation: isolate;
+}
+.pointer-fx :is(.int__item, .comp__item) {
+  position: relative;
+}
+.pointer-fx :is(.pm__item, .int__item, .comp__item, .cb__card, .net__core)::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  opacity: 0;
+  transition: opacity 0.3s;
+  pointer-events: none;
+  background: radial-gradient(13rem circle at var(--px, 50%) var(--py, 50%), rgba(208, 103, 63, 0.16), transparent 70%);
+}
+.pointer-fx :is(.pm__item, .int__item, .comp__item, .cb__card, .net__core):hover::before {
+  opacity: 1;
+}
+
+/* ---------- Pasos y fortalezas: el nodo se enciende ---------- */
+:is(.str__node, .proc__node) {
+  transition: background-color 0.25s;
+}
+:is(.str__item, .proc__step):hover :is(.str__node, .proc__node) {
+  background: var(--orange);
+}
+:is(.str__item, .proc__step):hover :is(.str__node--lime, .proc__node--lime) {
+  background: var(--lime);
+}
+
+/* ---------- Menú: el subrayado viaja entre secciones ---------- */
+.hdr__ind {
+  position: absolute;
+  left: 0;
+  bottom: 0.2rem;
+  width: 100px;
+  height: 2px;
+  background: var(--orange);
+  transform-origin: 0 50%;
+  opacity: 0;
+  pointer-events: none;
+}

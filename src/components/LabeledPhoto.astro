@@ -1,0 +1,123 @@
+---
+// Foto real con etiquetas técnicas sobre líneas guía: el gesto central del
+// sistema. Las posiciones van en % de la foto, que mantiene su proporción para
+// que las etiquetas no se desplacen.
+interface Tag {
+  id?: string;
+  codigo: string;
+  nombre: string;
+  x: number;
+  y: number;
+  tx: number;
+  ty: number;
+}
+interface Props {
+  src: string;
+  alt: string;
+  w: number;
+  h: number;
+  tags: readonly Tag[];
+  eager?: boolean;
+  class?: string;
+}
+const { src, alt, w, h, tags, eager = false, class: cls } = Astro.props;
+---
+<figure class:list={['lp', cls]} style={`aspect-ratio:${w}/${h}`}>
+  <img src={src} alt={alt} width={w} height={h} loading={eager ? 'eager' : 'lazy'} decoding="async" />
+  <svg class="lp__leaders" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+    {tags.map((t) => (
+      <line x1={t.x} y1={t.y} x2={t.tx} y2={t.ty + 2.2} data-lp-line={t.id ?? t.codigo} />
+    ))}
+  </svg>
+  <ul class="lp__tags" aria-label="Sistemas señalados en la foto">
+    {tags.map((t) => (
+      <li class="lp__item" data-lp-item={t.id ?? t.codigo}>
+        <span class="lp__dot" style={`left:${t.x}%;top:${t.y}%`} aria-hidden="true"></span>
+        <span class="tag lp__tag" style={`left:${t.tx}%;top:${t.ty}%`}>
+          <b class="tag__code">{t.codigo}</b><span class="tag__name">{t.nombre}</span>
+        </span>
+      </li>
+    ))}
+  </ul>
+</figure>
+
+<style>
+  .lp {
+    position: relative;
+    margin: 0;
+    width: 100%;
+    background: var(--navy);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+  .lp img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.9s var(--ease-out);
+  }
+  .lp.has-live img {
+    transform: scale(1.07);
+  }
+  .lp__item {
+    transition: opacity 0.35s;
+  }
+  .lp.has-live .lp__item:not(.is-live) {
+    opacity: 0.45;
+  }
+  .lp__leaders {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+  .lp__leaders line {
+    stroke: rgba(255, 255, 255, 0.9);
+    stroke-width: 1.25;
+    vector-effect: non-scaling-stroke;
+    transition: stroke 0.35s;
+  }
+  .lp__tags {
+    list-style: none;
+  }
+  /* Punto señalado: el nodo de anillo del logo */
+  .lp__dot {
+    position: absolute;
+    width: 0.8rem;
+    height: 0.8rem;
+    margin: -0.4rem 0 0 -0.4rem;
+    border-radius: 50%;
+    border: 2px solid var(--orange);
+    background: var(--white);
+    box-shadow: 0 0 0 4px rgba(14, 31, 59, 0.35);
+    transition: background-color 0.35s, box-shadow 0.35s;
+  }
+  .lp__tag {
+    position: absolute;
+    font-size: clamp(0.72rem, 0.6rem + 0.35vw, 0.88rem);
+    transition: opacity 0.35s, transform 0.35s var(--ease-out);
+  }
+  .lp__item.is-live .lp__dot {
+    background: var(--orange);
+    box-shadow: 0 0 0 6px var(--orange-soft);
+  }
+  .lp__item.is-live .lp__tag :global(.tag__code) {
+    background: var(--orange-strong);
+  }
+  .lp__item.is-live .lp__tag {
+    border-color: var(--orange);
+  }
+  .lp :global(line.is-live) {
+    stroke: var(--orange);
+  }
+
+  @media (max-width: 40rem) {
+    /* En pantallas estrechas se ve el código; el nombre aparece al tocar */
+    .lp__item:not(.is-live) .lp__tag :global(.tag__name) {
+      display: none;
+    }
+  }
+</style>

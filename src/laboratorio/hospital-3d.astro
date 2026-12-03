@@ -1,0 +1,250 @@
+---
+// Laboratorio del hospital 3D. SOLO EXISTE EN DESARROLLO (npm run dev):
+// la ruta la registra astro.config.mjs únicamente con `astro dev`, así que en la
+// compilación no se generan esta página, su panel ni laboratorio.ts. El modelo y
+// el motor sí se publican, porque los usa el Home.
+//
+// Usa el mismo componente y el mismo montaje que el Home (Hospital3D.astro +
+// scripts/hospital3d); el panel de pruebas (.dev) y las secciones de relleno son
+// solo del laboratorio.
+import Base from '../layouts/Base.astro';
+import Hospital3D from '../components/Hospital3D.astro';
+import { SISTEMAS } from '../scripts/hospital3d/sistemas';
+import { ETAPAS } from '../scripts/hospital3d/etapas';
+
+const VISTAS = [
+  ['general', 'General'],
+  ['datos', 'Centro de datos'],
+  ['redInicio', 'Montante'],
+  ['monitoreo', 'Monitoreo'],
+  ['habitaciones', 'Habitaciones'],
+  ['quirofano', 'Quirófano'],
+  ['azotea', 'Azotea'],
+  ['blender', 'Como Blender (orto)'],
+];
+const dos = (n: number) => String(n).padStart(2, '0');
+const ultima = ETAPAS.length - 1;
+---
+<Base title="Laboratorio · Hospital 3D">
+  <section class="lab-relleno">
+    <div class="wrap">
+      <p class="lab__marca">Laboratorio · no se publica</p>
+      <p class="lab-relleno__t">Sección anterior (relleno para probar la entrada al recorrido)</p>
+    </div>
+  </section>
+
+  <Hospital3D manual lab />
+
+  <section class="lab-relleno">
+    <div class="wrap">
+      <p class="lab-relleno__t">Sección siguiente (relleno para probar la salida del recorrido)</p>
+    </div>
+  </section>
+
+  <aside class="dev" data-lab-panel aria-label="Panel de pruebas">
+    <details>
+      <summary>Panel de pruebas</summary>
+      <div class="dev__cuerpo">
+        <fieldset>
+          <legend>Recorrido</legend>
+          <div class="dev__fila">
+            <label class="dev__chk"><input type="radio" name="modo" value="scroll" checked data-modo /> Scroll</label>
+            <label class="dev__chk"><input type="radio" name="modo" value="manual" data-modo /> Inspección</label>
+          </div>
+          <div class="dev__fila dev__fila--wrap">
+            {ETAPAS.map((e, i) => <button type="button" data-ir-etapa={i} title={e.titulo}>{dos(i + 1)}</button>)}
+          </div>
+          <label class="dev__campo">Progreso <output data-s>0.00</output>
+            <input type="range" min="0" max="9" step="0.01" value="0" data-progreso />
+          </label>
+          <label class="dev__chk"><input type="checkbox" checked data-suave /> Transiciones suaves</label>
+          <div class="dev__fila">
+            <button type="button" data-estado="0">Inicial</button>
+            <button type="button" data-estado="9">Integrado</button>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>Composición</legend>
+          <label class="dev__chk"><input type="checkbox" checked data-composicion /> Movimientos de composición (nueva)</label>
+          <label class="dev__chk"><input type="checkbox" data-encuadres /> Ver zonas de encuadre</label>
+        </fieldset>
+        <fieldset>
+          <legend>Sistemas (forzar)</legend>
+          <div class="dev__fila">
+            <button type="button" data-sis-todos>Todos</button>
+            <button type="button" data-sis-ninguno>Ninguno</button>
+            <button type="button" data-sis-guion>Seguir guion</button>
+          </div>
+          {SISTEMAS.map(([id, nombre]) => (
+            <label class="dev__chk"><input type="checkbox" data-sis={id} /> {nombre}</label>
+          ))}
+        </fieldset>
+        <fieldset>
+          <legend>Cámara</legend>
+          <div class="dev__fila dev__fila--wrap">
+            {VISTAS.map(([id, nombre]) => <button type="button" data-vista={id}>{nombre}</button>)}
+            <button type="button" data-cam-guion>Seguir guion</button>
+          </div>
+          <label class="dev__chk"><input type="checkbox" data-orbita /> Explorar con el mouse</label>
+          <output class="dev__dato" data-cam></output>
+        </fieldset>
+        <fieldset>
+          <legend>Imagen</legend>
+          <label class="dev__campo">Tono
+            <select data-tono>
+              <option value="neutral">Neutral</option>
+              <option value="agx">AgX (como Blender)</option>
+              <option value="aces">ACES</option>
+            </select>
+          </label>
+          <label class="dev__campo">Exposición <input type="range" min="0.6" max="1.6" step="0.05" value="1" data-expo /></label>
+          <label class="dev__campo">Perfil de calidad
+            <select data-perfil>
+              <option value="alta">Alta (oclusión, DPR 1,5)</option>
+              <option value="equilibrada">Equilibrada (DPR 1,25)</option>
+              <option value="ligera">Ligera (DPR 1, 1 etiqueta)</option>
+            </select>
+          </label>
+          <label class="dev__campo">Modelo (recarga la página)
+            <select data-glb>
+              <option value="web">Comprimido Meshopt (producción)</option>
+              <option value="original">Original sin comprimir</option>
+            </select>
+          </label>
+          <label class="dev__chk"><input type="checkbox" data-sombras checked /> Sombras</label>
+          <label class="dev__chk"><input type="checkbox" data-ao checked /> Oclusión ambiental (GTAO)</label>
+          <label class="dev__chk"><input type="checkbox" data-comparar /> Ver render de Blender encima</label>
+          <label class="dev__chk"><input type="checkbox" data-original /> Modelo sin agrupar (antes)</label>
+        </fieldset>
+        <fieldset>
+          <legend>Estadísticas</legend>
+          <dl class="dev__stats" data-stats></dl>
+          <button type="button" data-costo>Costo por cuadro (sincrónico)</button>
+          <button type="button" data-fps>Medir FPS (4 s girando)</button>
+          <button type="button" data-medir-recorrido>Medir recorrido completo (9 s)</button>
+          <ul class="dev__avisos" data-avisos></ul>
+        </fieldset>
+      </div>
+    </details>
+  </aside>
+</Base>
+
+<script>
+  import '../scripts/hospital3d/laboratorio';
+</script>
+
+<style>
+  /* ---------- Relleno del laboratorio ---------- */
+  .lab-relleno {
+    padding-block: 5rem;
+    min-height: 60svh;
+    display: flex;
+    align-items: center;
+    background: var(--paper);
+  }
+  .lab-relleno__t {
+    font-size: var(--t-h3);
+    color: var(--ink-3);
+  }
+  .lab__marca {
+    font-family: var(--f-code);
+    font-size: 0.75rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--orange-strong);
+    margin-bottom: 0.75rem;
+  }
+
+  /* ---------- Panel de pruebas: solo laboratorio ---------- */
+  .dev {
+    position: fixed;
+    right: 0.75rem;
+    bottom: 0.75rem;
+    z-index: 60;
+    width: 19rem;
+    max-height: calc(100svh - var(--header-h) - 1.5rem);
+    overflow: auto;
+    background: rgba(6, 11, 22, 0.94);
+    color: #dbe4f0;
+    border: 1px solid rgba(169, 183, 204, 0.25);
+    border-radius: 8px;
+    font: 500 0.78rem/1.35 var(--f-code);
+  }
+  .dev summary {
+    padding: 0.6rem 0.8rem;
+    cursor: pointer;
+    font-weight: 600;
+  }
+  .dev__cuerpo {
+    padding: 0 0.8rem 0.8rem;
+    display: grid;
+    gap: 0.7rem;
+  }
+  .dev fieldset {
+    border: 1px solid rgba(169, 183, 204, 0.2);
+    border-radius: 6px;
+    padding: 0.5rem 0.6rem 0.6rem;
+    display: grid;
+    gap: 0.35rem;
+  }
+  .dev legend {
+    padding-inline: 0.3rem;
+    color: #f08a5f;
+  }
+  .dev button {
+    font: inherit;
+    color: inherit;
+    background: rgba(169, 183, 204, 0.12);
+    border: 1px solid rgba(169, 183, 204, 0.3);
+    border-radius: 4px;
+    padding: 0.25rem 0.5rem;
+    cursor: pointer;
+  }
+  .dev button:hover {
+    background: rgba(240, 138, 95, 0.25);
+  }
+  .dev__fila {
+    display: flex;
+    gap: 0.35rem;
+  }
+  .dev__fila--wrap {
+    flex-wrap: wrap;
+  }
+  .dev__chk {
+    display: flex;
+    gap: 0.45rem;
+    align-items: center;
+  }
+  .dev__campo {
+    display: grid;
+    gap: 0.2rem;
+  }
+  .dev select {
+    font: inherit;
+  }
+  .dev__dato {
+    color: #a9b7cc;
+  }
+  .dev__stats {
+    display: grid;
+    grid-template-columns: auto auto;
+    gap: 0.1rem 0.6rem;
+    margin: 0;
+  }
+  .dev__stats :global(dd) {
+    margin: 0;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+  .dev__avisos {
+    margin: 0;
+    padding-left: 1rem;
+    color: #f0b35f;
+  }
+  @media (max-width: 60rem) {
+    .dev {
+      width: calc(100% - 1.5rem);
+      max-height: 45svh;
+    }
+  }
+</style>

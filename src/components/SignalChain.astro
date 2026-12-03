@@ -1,0 +1,87 @@
+---
+// Cadena de la señal de un sistema: de dónde nace a dónde llega. Los tramos se
+// dibujan en orden al entrar en pantalla.
+interface Props {
+  nodes: string[];
+}
+const { nodes } = Astro.props;
+---
+<ol class="chain" data-bus style={`--n:${nodes.length}`}>
+  {nodes.map((n, i) => (
+    <li class="chain__node" style={`--i:${i}`}>
+      <span class:list={['chain__ring', { 'chain__ring--end': i === nodes.length - 1 }]} aria-hidden="true"></span>
+      <span class="chain__label">{n}</span>
+    </li>
+  ))}
+</ol>
+
+<style>
+  .chain {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+    padding: 2rem 0 0;
+  }
+  .chain__node {
+    position: relative;
+    padding-top: 2rem;
+    padding-right: 1rem;
+  }
+  /* tramo hacia el siguiente nodo */
+  .chain__node:not(:last-child)::before {
+    content: '';
+    position: absolute;
+    top: 0.55rem;
+    left: 1.4rem;
+    right: 0.2rem;
+    height: 2px;
+    background: var(--orange);
+    transform-origin: left;
+    transition: transform 0.6s var(--ease-out) calc(var(--i) * 0.22s);
+  }
+  :global(.motion-ok) .chain:not(.is-drawn) .chain__node::before {
+    transform: scaleX(0);
+  }
+  .chain__ring {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 1.2rem;
+    height: 1.2rem;
+    border-radius: 50%;
+    border: 2px solid var(--navy);
+    background: var(--white);
+  }
+  .chain__ring--end {
+    border-color: var(--lime);
+    box-shadow: 0 0 0 4px rgba(140, 198, 63, 0.18);
+  }
+  .chain__label {
+    display: block;
+    font-weight: 620;
+    font-size: 1rem;
+    letter-spacing: -0.01em;
+    line-height: 1.3;
+  }
+  @media (max-width: 48rem) {
+    .chain {
+      grid-template-columns: 1fr;
+      padding-top: 0.5rem;
+    }
+    .chain__node {
+      padding: 0 0 1.4rem 2.2rem;
+    }
+    .chain__node:not(:last-child)::before {
+      top: 1.4rem;
+      bottom: 0.1rem;
+      left: 0.55rem;
+      right: auto;
+      width: 2px;
+      height: auto;
+      transform-origin: top;
+    }
+    :global(.motion-ok) .chain:not(.is-drawn) .chain__node::before {
+      transform: scaleY(0);
+    }
+  }
+</style>

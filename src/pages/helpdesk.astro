@@ -1,0 +1,82 @@
+---
+// HelpDesk: solo un puente hacia el sistema de tickets existente
+// (https://www.jy-ingenieros.com/erp-jy/ticket/, que debe seguir funcionando).
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import Icon from '../components/Icon.astro';
+import { EMPRESA, waLink } from '../data/site';
+---
+<Base title="HelpDesk clientes" current="/helpdesk/" description="Soporte para clientes de J&Y Ingenieros Consultores: genere un ticket en el HelpDesk.">
+  <PageHead
+    tone="paper"
+    title="Soporte para clientes"
+    crumbs={[{ label: 'HelpDesk clientes' }]}
+    lede="Si ya tiene un sistema instalado por J&Y y necesita soporte o mantenimiento, genere un ticket en nuestro HelpDesk. Así su solicitud queda registrada y puede hacerle seguimiento."
+  >
+    <div class="hd__actions">
+      <a class="btn" href={EMPRESA.helpdesk} rel="noopener"><Icon name="ticket" /> Abrir el HelpDesk</a>
+      <p class="hd__url small">{EMPRESA.helpdesk.replace('https://', '')}</p>
+    </div>
+  </PageHead>
+
+  <section class="hd section">
+    <div class="wrap hd__grid">
+      <div class="hd__block">
+        <h2 class="hd__h">¿Es una consulta nueva?</h2>
+        <p>Para cotizaciones o proyectos nuevos, escríbanos directamente.</p>
+        <a class="link-arrow" href={waLink()} target="_blank" rel="noopener"><Icon name="whatsapp" class="ico" /> WhatsApp</a>
+      </div>
+      <div class="hd__block">
+        <h2 class="hd__h">¿Prefiere llamar?</h2>
+        <p>Atendemos en horario de oficina: {EMPRESA.horario}.</p>
+        <a class="link-arrow" href={EMPRESA.telefonoHref}><Icon name="phone" class="ico" /> {EMPRESA.telefono}</a>
+      </div>
+      <div class="hd__block">
+        <h2 class="hd__h">Correo</h2>
+        <p>Para enviar documentos o detalles técnicos.</p>
+        <a class="link-arrow" href={`mailto:${EMPRESA.correos[0]}`}><Icon name="mail" class="ico" /> {EMPRESA.correos[0]}</a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .hd__actions {
+    margin-top: 2rem;
+    display: grid;
+    gap: 0.6rem;
+    justify-items: start;
+  }
+  .hd__url {
+    color: var(--ink-3);
+    font-family: var(--f-code);
+    font-size: 0.8rem;
+  }
+  .hd__grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(1.5rem, 3vw, 3rem);
+  }
+  .hd__block {
+    display: grid;
+    gap: 0.6rem;
+    justify-items: start;
+    padding-top: 1.25rem;
+    border-top: 1.5px solid var(--ink);
+  }
+  .hd__h {
+    font-size: var(--t-h3);
+  }
+  .hd__block p {
+    color: var(--ink-2);
+  }
+  .hd__block .link-arrow {
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+  @media (max-width: 48rem) {
+    .hd__grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

@@ -1,0 +1,317 @@
+---
+// Contacto: simple y orientado a la conversación. El formulario arma un mensaje
+// de WhatsApp (no hay servidor que guarde datos).
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import Icon from '../components/Icon.astro';
+import Trace from '../components/Trace.astro';
+import { EMPRESA, waLink } from '../data/site';
+import { AREAS } from '../data/catalogo';
+const mapa = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(EMPRESA.direccion)}`;
+---
+<Base title="Contacto" current="/contacto/" description="Escriba a J&Y Ingenieros Consultores por WhatsApp, teléfono o correo. Oficina en Cerro Colorado, Arequipa.">
+  <PageHead
+    tone="paper"
+    title="Hablemos de su proyecto"
+    crumbs={[{ label: 'Contacto' }]}
+    lede="La forma más rápida es WhatsApp. Complete el formulario y se abrirá un mensaje listo para enviar; si prefiere, llámenos o escríbanos un correo."
+  />
+
+  <section class="contact section">
+    <div class="wrap contact__grid">
+      <form class="form card" data-wa-form data-wa={EMPRESA.whatsapp} novalidate>
+        <h2 class="form__t">Cuéntenos qué necesita</h2>
+        <div class="form__row">
+          <div class="field">
+            <label for="f-nombre">Nombre</label>
+            <input id="f-nombre" name="nombre" autocomplete="name" required />
+            <p class="field__err" id="e-nombre" hidden>Escriba su nombre para saber a quién responder.</p>
+          </div>
+          <div class="field">
+            <label for="f-empresa">Empresa o institución <span class="opt">(opcional)</span></label>
+            <input id="f-empresa" name="empresa" autocomplete="organization" />
+          </div>
+        </div>
+        <div class="form__row">
+          <div class="field">
+            <label for="f-linea">Tipo de servicio</label>
+            <select id="f-linea" name="linea">
+              {AREAS.map((a) => <option>{a.nombre}</option>)}
+              <option>Llamado de enfermeras</option>
+              <option>Gases medicinales</option>
+              <option>Mantenimiento de un sistema existente</option>
+              <option>Otro</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="f-ciudad">Ciudad del proyecto <span class="opt">(opcional)</span></label>
+            <input id="f-ciudad" name="ciudad" autocomplete="address-level2" />
+          </div>
+        </div>
+        <div class="field">
+          <label for="f-msg">Mensaje</label>
+          <textarea id="f-msg" name="mensaje" rows="5" required placeholder="Tipo de edificio, sistemas que necesita y plazo aproximado"></textarea>
+          <p class="field__err" id="e-msg" hidden>Cuéntenos brevemente qué necesita: tipo de edificio, sistemas o plazo.</p>
+        </div>
+        <div class="form__foot">
+          <button class="btn" type="submit"><Icon name="whatsapp" /> Enviar por WhatsApp</button>
+          <p class="form__note">Se abrirá WhatsApp con su mensaje. Esta página no guarda sus datos.</p>
+        </div>
+      </form>
+
+      <aside class="info">
+        <Trace class="info__trace" />
+        <a class="info__wa" href={waLink()} target="_blank" rel="noopener">
+          <Icon name="whatsapp" />
+          <span><strong>WhatsApp</strong><span>Respuesta de un ingeniero en horario de oficina</span></span>
+          <Icon name="arrow" class="ico" />
+        </a>
+        <dl class="info__list">
+          <div>
+            <dt><Icon name="phone" class="i" /> Teléfono</dt>
+            <dd><a href={EMPRESA.telefonoHref}>{EMPRESA.telefono}</a></dd>
+          </div>
+          <div>
+            <dt><Icon name="mail" class="i" /> Correo</dt>
+            {EMPRESA.correos.map((c) => <dd><a href={`mailto:${c}`}>{c}</a></dd>)}
+          </div>
+          <div>
+            <dt><Icon name="pin" class="i" /> Oficina</dt>
+            <dd>{EMPRESA.direccion}</dd>
+            <dd><a class="link-arrow" href={mapa} rel="noopener" target="_blank">Ver en el mapa <Icon name="arrow" class="ico" /></a></dd>
+          </div>
+          <div>
+            <dt><Icon name="clock" class="i" /> Horario</dt>
+            <dd>{EMPRESA.horario}</dd>
+          </div>
+        </dl>
+        <div class="info__help">
+          <h2 class="info__h">¿Ya es cliente?</h2>
+          <p>Para soporte de un sistema instalado, genere un ticket en el HelpDesk y haga seguimiento a su atención.</p>
+          <a class="btn btn--navy btn--sm" href="/helpdesk/"><Icon name="ticket" /> Ir al HelpDesk</a>
+        </div>
+      </aside>
+    </div>
+  </section>
+</Base>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('[data-wa-form]');
+  form?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const data = new FormData(form);
+    const v = (k: string) => String(data.get(k) ?? '').trim();
+    const checks: [string, string][] = [
+      ['nombre', 'e-nombre'],
+      ['mensaje', 'e-msg'],
+    ];
+    let firstBad: HTMLElement | null = null;
+    for (const [name, errId] of checks) {
+      const input = form.elements.namedItem(name) as HTMLInputElement;
+      const err = document.getElementById(errId)!;
+      const bad = !v(name);
+      err.hidden = !bad;
+      input.setAttribute('aria-invalid', String(bad));
+      if (bad) input.setAttribute('aria-describedby', errId);
+      else input.removeAttribute('aria-describedby');
+      if (bad && !firstBad) firstBad = input;
+    }
+    if (firstBad) {
+      firstBad.focus();
+      return;
+    }
+    const lines = [
+      `Hola, soy ${v('nombre')}${v('empresa') ? ` de ${v('empresa')}` : ''}.`,
+      `Necesito: ${v('linea')}${v('ciudad') ? ` (en ${v('ciudad')})` : ''}.`,
+      '',
+      v('mensaje'),
+    ];
+    const url = `https://wa.me/${form.dataset.wa}?text=${encodeURIComponent(lines.join('\n'))}`;
+    window.open(url, '_blank', 'noopener');
+  });
+</script>
+
+<style>
+  .contact__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
+    gap: clamp(2rem, 5vw, 5rem);
+    align-items: start;
+  }
+  .form {
+    display: grid;
+    gap: 1.25rem;
+    padding: clamp(1.5rem, 3.5vw, 2.75rem);
+    box-shadow: var(--shadow-1);
+  }
+  .form__t {
+    font-size: var(--t-h3);
+    margin-bottom: 0.25rem;
+  }
+  .form__row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.25rem;
+  }
+  .field {
+    display: grid;
+    gap: 0.4rem;
+    align-content: start;
+  }
+  label {
+    font-weight: 600;
+    font-size: 0.92rem;
+  }
+  .opt {
+    font-weight: 400;
+    color: var(--ink-3);
+  }
+  input,
+  select,
+  textarea {
+    font: inherit;
+    font-size: 1rem;
+    color: var(--ink);
+    background: var(--white);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius);
+    padding: 0.75rem 0.9rem;
+    min-height: 3rem;
+    width: 100%;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  textarea {
+    resize: vertical;
+    min-height: 8rem;
+  }
+  input::placeholder,
+  textarea::placeholder {
+    color: var(--ink-3);
+  }
+  input:hover,
+  select:hover,
+  textarea:hover {
+    border-color: var(--ink-3);
+  }
+  input:focus,
+  select:focus,
+  textarea:focus {
+    outline: none;
+    border-color: var(--orange);
+    box-shadow: 0 0 0 3px var(--orange-soft);
+  }
+  [aria-invalid='true'] {
+    border-color: var(--orange-strong);
+  }
+  .field__err {
+    font-size: 0.85rem;
+    color: var(--orange-strong);
+    font-weight: 550;
+  }
+  .form__foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1.25rem;
+    margin-top: 0.5rem;
+  }
+  .form__note {
+    font-size: 0.85rem;
+    color: var(--ink-3);
+  }
+
+  .info {
+    display: grid;
+    gap: 1.75rem;
+  }
+  .info__trace {
+    width: 9rem;
+  }
+  .info__wa {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 1rem;
+    padding: 1.25rem;
+    border-radius: var(--radius);
+    background: var(--orange-strong);
+    color: var(--white);
+    text-decoration: none;
+    transition: background-color 0.2s, transform 0.35s var(--ease-out);
+  }
+  .info__wa:hover {
+    background: var(--orange-hover);
+    transform: translateY(-2px);
+  }
+  .info__wa > :global(svg:first-child) {
+    width: 1.9rem;
+    height: 1.9rem;
+  }
+  .info__wa strong {
+    display: block;
+    font-size: 1.15rem;
+  }
+  .info__wa span span {
+    font-size: 0.85rem;
+    opacity: 0.9;
+  }
+  .info__list {
+    margin: 0;
+    display: grid;
+    gap: 1.25rem;
+  }
+  .info__list dt {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--ink-3);
+    margin-bottom: 0.25rem;
+  }
+  .info__list dt :global(.i) {
+    color: var(--orange);
+  }
+  .info__list dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+  .info__list dd a:not(.link-arrow) {
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .info__list dd a:not(.link-arrow):hover {
+    text-decoration: underline;
+  }
+  .info__list .link-arrow {
+    margin-top: 0.4rem;
+    font-size: 0.92rem;
+  }
+  .info__help {
+    padding: 1.4rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--paper);
+    display: grid;
+    gap: 0.75rem;
+    justify-items: start;
+  }
+  .info__h {
+    font-size: 1.1rem;
+  }
+  .info__help p {
+    color: var(--ink-2);
+    font-size: 0.95rem;
+  }
+
+  @media (max-width: 60rem) {
+    .contact__grid {
+      grid-template-columns: 1fr;
+    }
+  }
+  @media (max-width: 36rem) {
+    .form__row {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

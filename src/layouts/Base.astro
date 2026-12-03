@@ -1,0 +1,529 @@
+---
+import '@fontsource-variable/archivo/wdth.css';
+import '@fontsource-variable/manrope';
+import '@fontsource/jetbrains-mono/600';
+import '../styles/global.css';
+import '../styles/motion.css';
+import Icon from '../components/Icon.astro';
+import { EMPRESA, NAV, waLink } from '../data/site';
+import { AREAS } from '../data/catalogo';
+
+interface Props {
+  title?: string;
+  description?: string;
+  /** Ruta de la sección activa en el menú (p. ej. "/servicios/"). */
+  current?: string;
+}
+const {
+  title,
+  description = 'J&Y Ingenieros Consultores: integradores de soluciones TIC, seguridad electrónica, electricidad y obras civiles para hospitales, minería, gobierno y educación. Arequipa, Perú, desde 2007.',
+  current = '',
+} = Astro.props;
+const fullTitle = title
+  ? `${title} · J&Y Ingenieros Consultores`
+  : 'J&Y Ingenieros Consultores · Tecnología integrada en infraestructura real';
+const year = new Date().getFullYear();
+const isCurrent = (href: string) => (href === '/' ? current === '/' : current.startsWith(href));
+---
+<!doctype html>
+<html lang="es-PE">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#ffffff" />
+    <link rel="icon" type="image/png" href="/img/isotipo-jy.png" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="es_PE" />
+    <script is:inline>
+      // Estados iniciales de animación solo con JS y movimiento permitido.
+      if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        document.documentElement.classList.add('motion-ok');
+        // Hospital 3D (Home): reservar la escena fija antes del primer pintado solo
+        // si el 3D es posible. Si su módulo no llega a ejecutarse, al cargar se
+        // vuelve a la versión en lista (ver scripts/hospital3d/cargador.ts).
+        var red = navigator.connection;
+        if ('WebGL2RenderingContext' in window && !(red && red.saveData)) {
+          document.documentElement.classList.add('h3d-3d');
+          addEventListener('load', function () {
+            var s = document.querySelector('[data-h3d]');
+            if (s && !('h3dVivo' in s.dataset)) document.documentElement.classList.remove('h3d-3d');
+            // portada: si su módulo no llegó a ejecutarse, los rótulos se muestran sobre el render
+            var e = document.querySelector('[data-eco]');
+            if (e && !('ecoVivo' in e.dataset)) e.classList.add('is-entra');
+          });
+        }
+      }
+      // Transición entre páginas: la foto de la tarjeta se convierte en la portada
+      // del caso y, al volver, regresa a su tarjeta.
+      (function () {
+        function foto(href) {
+          var path = new URL(href).pathname;
+          var cards = Array.prototype.filter.call(document.querySelectorAll('a.pc'), function (c) { return c.pathname === path; });
+          var act = document.activeElement && document.activeElement.closest && document.activeElement.closest('a.pc');
+          var card = cards.indexOf(act) > -1 ? act : cards[0];
+          return card && card.querySelector('.pc__media');
+        }
+        addEventListener('pageswap', function (e) {
+          if (!e.viewTransition || !e.activation) return;
+          var m = foto(e.activation.entry.url);
+          if (!m) return;
+          var ch = document.querySelector('.ch__media');
+          if (ch) ch.style.viewTransitionName = 'none';
+          m.style.viewTransitionName = 'foto-caso';
+          e.viewTransition.finished.then(function () {
+            m.style.viewTransitionName = '';
+            if (ch) ch.style.viewTransitionName = '';
+          });
+        });
+        addEventListener('pagereveal', function (e) {
+          var nav = window.navigation && navigation.activation;
+          if (!e.viewTransition || !nav || !nav.from || document.querySelector('.ch__media')) return;
+          var m = foto(nav.from.url);
+          if (!m) return;
+          m.style.viewTransitionName = 'foto-caso';
+          e.viewTransition.finished.then(function () { m.style.viewTransitionName = ''; });
+        });
+      })();
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#contenido">Saltar al contenido</a>
+
+    <header class="hdr" data-header>
+      <div class="hdr__inner">
+        <a href="/" class="hdr__brand" aria-label="J&Y Ingenieros Consultores, ir al inicio">
+          <img src="/img/logo-jy.png" alt="" width="720" height="310" />
+        </a>
+        <nav class="hdr__nav" aria-label="Principal">
+          <ul>
+            {NAV.map((item) => (
+              <li>
+                <a href={item.href} aria-current={isCurrent(item.href) ? 'page' : undefined}>{item.label}</a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+        <div class="hdr__actions">
+          <a class="hdr__help" href="/helpdesk/" aria-current={isCurrent('/helpdesk/') ? 'page' : undefined} title="HelpDesk clientes">
+            <Icon name="ticket" class="i" /> <span class="hdr__help-t">HelpDesk clientes</span>
+          </a>
+          <a class="btn btn--sm hdr__wa" href={waLink()} target="_blank" rel="noopener">
+            <Icon name="whatsapp" /> WhatsApp
+          </a>
+        </div>
+        <button class="hdr__menu" type="button" aria-expanded="false" aria-controls="menu-movil" data-menu-btn>
+          <Icon name="menu" class="i i-open" />
+          <Icon name="close" class="i i-close" />
+          <span class="sr-only">Menú</span>
+        </button>
+      </div>
+      <div class="mnav" id="menu-movil" data-menu hidden>
+        <ul>
+          {NAV.map((item) => (
+            <li><a href={item.href} aria-current={isCurrent(item.href) ? 'page' : undefined}>{item.label}</a></li>
+          ))}
+          <li><a href="/helpdesk/"><Icon name="ticket" class="i" /> HelpDesk clientes</a></li>
+        </ul>
+        <a class="btn" href={waLink()} target="_blank" rel="noopener"><Icon name="whatsapp" /> Escríbanos por WhatsApp</a>
+        <p class="mnav__tel"><a href={EMPRESA.telefonoHref}>{EMPRESA.telefono}</a></p>
+      </div>
+    </header>
+
+    <main id="contenido">
+      <slot />
+    </main>
+
+    <footer class="ftr navy">
+      <div class="wrap ftr__grid">
+        <div class="ftr__brand">
+          <img src="/img/logo-jy-oscuro.png" alt="J&Y Ingenieros Consultores" width="720" height="310" loading="lazy" />
+          <p>{EMPRESA.lema}. Integradores de soluciones TIC en Arequipa desde {EMPRESA.fundacion}.</p>
+          <a class="btn btn--sm" href={waLink()} target="_blank" rel="noopener"><Icon name="whatsapp" /> Escríbanos</a>
+        </div>
+        <div>
+          <h2 class="ftr__h">Sitio</h2>
+          <ul class="ftr__list">
+            {NAV.map((item) => <li><a href={item.href}>{item.label}</a></li>)}
+            <li><a href="/helpdesk/">HelpDesk clientes</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2 class="ftr__h">Servicios</h2>
+          <ul class="ftr__list">
+            {AREAS.map((a) => <li><a href={`/servicios/#${a.id}`}>{a.nombre}</a></li>)}
+            <li><a href="/servicios/cctv/">Videovigilancia CCTV</a></li>
+            <li><a href="/servicios/llamado-de-enfermeras/">Llamado de enfermeras</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2 class="ftr__h">Oficina</h2>
+          <ul class="ftr__list ftr__list--icons">
+            <li><Icon name="pin" class="i" /> <span>{EMPRESA.direccion}</span></li>
+            <li><Icon name="phone" class="i" /> <a href={EMPRESA.telefonoHref}>{EMPRESA.telefono}</a></li>
+            {EMPRESA.correos.map((c) => <li><Icon name="mail" class="i" /> <a href={`mailto:${c}`}>{c}</a></li>)}
+            <li><Icon name="clock" class="i" /> <span>{EMPRESA.horario}</span></li>
+          </ul>
+        </div>
+      </div>
+      <div class="wrap ftr__base">
+        <p>© {year} {EMPRESA.nombre} · RUC <span class="num">{EMPRESA.ruc}</span></p>
+        <p class="ftr__social">
+          <a href={EMPRESA.linkedin} rel="noopener" aria-label="LinkedIn"><Icon name="linkedin" class="i" /></a>
+          <a href={EMPRESA.facebook} rel="noopener" aria-label="Facebook"><Icon name="facebook" class="i" /></a>
+          <a href="/creditos/">Créditos de imágenes</a>
+        </p>
+      </div>
+    </footer>
+
+    <a class="wa-float" href={waLink()} target="_blank" rel="noopener" aria-label="Escribir a J&Y por WhatsApp">
+      <Icon name="whatsapp" />
+    </a>
+
+    <script>
+      import '../scripts/chrome';
+      import '../scripts/motion';
+      import '../scripts/fondos';
+    </script>
+  </body>
+</html>
+
+<style>
+  /* ---------- Cabecera: blanca, fija, siempre con la navegación visible ---------- */
+  .hdr {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    height: var(--header-h);
+    background: var(--white);
+    border-bottom: 1px solid var(--line);
+    transition: box-shadow 0.3s;
+  }
+  .hdr.is-stuck {
+    box-shadow: 0 10px 30px -24px rgba(0, 0, 0, 0.3);
+  }
+  .hdr__inner {
+    height: 100%;
+    width: min(100% - var(--gutter) * 2, var(--maxw));
+    margin-inline: auto;
+    display: flex;
+    align-items: center;
+    gap: clamp(1rem, 2vw, 2rem);
+  }
+  .hdr__brand {
+    flex: none;
+  }
+  .hdr__brand img {
+    height: 2.9rem;
+    width: auto;
+  }
+  .hdr__nav {
+    margin-left: auto;
+  }
+  .hdr__nav ul {
+    position: relative;
+    display: flex;
+    gap: clamp(0.25rem, 0.9vw, 0.75rem);
+    list-style: none;
+    align-items: center;
+  }
+  .hdr__nav a,
+  .hdr__help {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.55rem 0.6rem;
+    font-size: 0.95rem;
+    font-weight: 550;
+    color: var(--ink-2);
+    text-decoration: none;
+    border-radius: var(--radius-sm);
+    transition: color 0.2s, background-color 0.2s;
+  }
+  .hdr__nav a::after {
+    content: '';
+    position: absolute;
+    left: 0.6rem;
+    right: 0.6rem;
+    bottom: 0.2rem;
+    height: 2px;
+    background: var(--orange);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.35s var(--ease-out);
+  }
+  .hdr__nav a:hover,
+  .hdr__help:hover {
+    color: var(--ink);
+    background: var(--paper);
+  }
+  .hdr__nav a[aria-current='page'] {
+    color: var(--ink);
+    font-weight: 650;
+  }
+  .hdr__nav a[aria-current='page']::after {
+    transform: scaleX(1);
+  }
+  .hdr__nav ul:global(.has-ind) a::after {
+    display: none;
+  }
+  .hdr__actions {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding-left: clamp(0.5rem, 1.2vw, 1.25rem);
+    border-left: 1px solid var(--line);
+  }
+  .hdr__help {
+    color: var(--ink-3);
+    font-size: 0.9rem;
+  }
+  .hdr__help :global(.i) {
+    color: var(--blue);
+  }
+  .hdr__menu {
+    display: none;
+    margin-left: auto;
+    width: 2.9rem;
+    height: 2.9rem;
+    border: 1px solid var(--line);
+    background: var(--white);
+    color: var(--ink);
+    border-radius: var(--radius);
+    cursor: pointer;
+    place-items: center;
+  }
+  .hdr__menu :global(.i) {
+    width: 1.4rem;
+    height: 1.4rem;
+  }
+  .hdr__menu :global(.i-close),
+  .hdr__menu[aria-expanded='true'] :global(.i-open) {
+    display: none;
+  }
+  .hdr__menu[aria-expanded='true'] :global(.i-close) {
+    display: block;
+  }
+
+  .mnav {
+    position: fixed;
+    inset: var(--header-h) 0 0 0;
+    background: var(--white);
+    padding: 1.5rem var(--gutter) 2rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.75rem;
+    overflow-y: auto;
+    border-top: 1px solid var(--line);
+  }
+  .mnav[hidden] {
+    display: none;
+  }
+  .mnav ul {
+    list-style: none;
+  }
+  .mnav li a {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-size: 1.6rem;
+    font-weight: 600;
+    font-stretch: 94%;
+    letter-spacing: -0.015em;
+    text-decoration: none;
+    padding-block: 0.7rem;
+    border-bottom: 1px solid var(--line);
+  }
+  .mnav li a[aria-current='page'] {
+    color: var(--orange-strong);
+  }
+  .mnav .btn {
+    align-self: flex-start;
+  }
+  .mnav__tel a {
+    color: var(--ink-2);
+  }
+
+  /* Tablet: la navegación sigue visible; HelpDesk queda como icono */
+  @media (max-width: 76rem) {
+    .hdr__help-t {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+    }
+    .hdr__help :global(.i) {
+      width: 1.3rem;
+      height: 1.3rem;
+    }
+    .hdr__nav a {
+      padding-inline: 0.45rem;
+      font-size: 0.92rem;
+    }
+    .hdr__nav a::after {
+      left: 0.45rem;
+      right: 0.45rem;
+    }
+    .hdr__brand img {
+      height: 2.6rem;
+    }
+  }
+  @media (max-width: 63.98rem) {
+    .hdr__nav,
+    .hdr__help {
+      display: none;
+    }
+    .hdr__actions {
+      margin-left: auto;
+      border-left: 0;
+    }
+    .hdr__menu {
+      display: grid;
+      margin-left: 0;
+    }
+  }
+  @media (max-width: 30rem) {
+    .hdr__wa {
+      display: none;
+    }
+    .hdr__menu {
+      margin-left: auto;
+    }
+    .hdr__brand img {
+      height: 2.5rem;
+    }
+  }
+
+  /* ---------- Pie ---------- */
+  .ftr {
+    padding-block: clamp(2.5rem, 2rem + 2vw, 4rem) 2rem;
+    background-color: #060b16;
+    border-top: 1px solid var(--line-navy);
+  }
+  .ftr__top {
+    margin-bottom: clamp(1.5rem, 1rem + 1.5vw, 2.5rem);
+  }
+  .ftr__trace {
+    width: 12rem;
+  }
+  .ftr__grid {
+    display: grid;
+    grid-template-columns: 1.4fr 0.7fr 1fr 1.3fr;
+    gap: clamp(2rem, 4vw, 4rem);
+  }
+  .ftr__brand img {
+    width: min(15rem, 70%);
+    height: auto;
+    margin-bottom: 1.25rem;
+  }
+  .ftr__brand p {
+    color: var(--on-navy-2);
+    max-width: 24rem;
+    margin-bottom: 1.5rem;
+  }
+  .ftr__h {
+    font-size: 1rem;
+    font-weight: 600;
+    letter-spacing: 0;
+    color: var(--on-navy);
+    margin-bottom: 1rem;
+  }
+  .ftr__list {
+    list-style: none;
+    display: grid;
+    gap: 0.6rem;
+    color: var(--on-navy-2);
+    font-size: 0.95rem;
+  }
+  .ftr__list a {
+    text-decoration: none;
+  }
+  .ftr__list a:hover {
+    color: var(--on-navy);
+    text-decoration: underline;
+  }
+  .ftr__list--icons li {
+    display: grid;
+    grid-template-columns: 1.1rem 1fr;
+    gap: 0.7rem;
+    align-items: start;
+    overflow-wrap: anywhere;
+  }
+  .ftr__list--icons :global(.i) {
+    margin-top: 0.25rem;
+    color: var(--orange-on-navy);
+  }
+  .ftr__base {
+    margin-top: clamp(2.5rem, 2rem + 2vw, 4rem);
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--line-navy);
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+    color: var(--on-navy-2);
+    font-size: 0.875rem;
+  }
+  .ftr__social {
+    display: flex;
+    gap: 1.25rem;
+    align-items: center;
+  }
+  .ftr__social a:hover {
+    color: var(--on-navy);
+  }
+  @media (max-width: 60rem) {
+    .ftr__grid {
+      grid-template-columns: 1fr 1fr;
+    }
+    .ftr__brand {
+      grid-column: 1 / -1;
+    }
+  }
+  @media (max-width: 34rem) {
+    .ftr__grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  /* ---------- WhatsApp flotante ---------- */
+  .wa-float {
+    position: fixed;
+    right: clamp(1rem, 2vw, 1.75rem);
+    bottom: clamp(1rem, 2vw, 1.75rem);
+    z-index: 40;
+    width: 3.5rem;
+    height: 3.5rem;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--orange-strong);
+    color: var(--white);
+    box-shadow: 0 14px 28px -12px rgba(0, 0, 0, 0.3);
+    transition: transform 0.35s var(--ease-out), opacity 0.3s, background-color 0.2s;
+  }
+  .wa-float :global(svg) {
+    width: 1.7rem;
+    height: 1.7rem;
+  }
+  .wa-float:hover {
+    transform: translateY(-3px);
+    background: var(--orange-hover);
+  }
+  :global(.motion-ok) .wa-float {
+    opacity: 0;
+    transform: translateY(1rem);
+    pointer-events: none;
+  }
+  :global(.motion-ok) .wa-float.is-on {
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+  }
+</style>

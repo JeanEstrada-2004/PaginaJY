@@ -1,0 +1,154 @@
+---
+// Laboratorio · comparación de tipografías (fase B). SOLO EXISTE EN DESARROLLO.
+// Archivo es la actual (ya instalada). Manrope + Inter son las que propone el
+// prototipo; aquí se cargan desde Google Fonts solo para comparar: si se eligen,
+// se instalan en el proyecto como Archivo (sin depender de Google).
+import Base from '../layouts/Base.astro';
+
+const OPCIONES = [
+  { id: 'a', nombre: 'A · Archivo (actual)', titulos: "'Archivo Variable', sans-serif", texto: "'Archivo Variable', sans-serif", peso: 600, estira: '94%' },
+  { id: 'b', nombre: 'B · Manrope + Inter (prototipo)', titulos: "'Manrope', sans-serif", texto: "'Inter', sans-serif", peso: 650, estira: '100%' },
+  { id: 'c', nombre: 'C · Manrope (títulos) + Archivo (texto)', titulos: "'Manrope', sans-serif", texto: "'Archivo Variable', sans-serif", peso: 650, estira: '100%' },
+];
+---
+<Base title="Laboratorio · Tipografía">
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Manrope:wght@500;600;700&display=swap" />
+  <div class="tip">
+    <div class="wrap">
+      <p class="tip__marca">Laboratorio · no se publica</p>
+      <h1 class="tip__h">Comparación de tipografías</h1>
+      <p class="tip__p">El mismo contenido del Home con cada opción. Colores y tamaños iguales; solo cambia la letra.</p>
+    </div>
+    {OPCIONES.map((o) => (
+      <section class="op" style={`--ft:${o.titulos};--fb:${o.texto};--pt:${o.peso};--et:${o.estira}`}>
+        <div class="wrap">
+          <p class="op__n">{o.nombre}</p>
+          <div class="op__grid">
+            <div>
+              <p class="ceja">Ingeniería e integración tecnológica</p>
+              <p class="op__h1"><i>Integramos</i> <i>tecnología en</i> <span>infraestructura real.</span></p>
+              <p class="op__lede">
+                Diseñamos, instalamos y mantenemos redes, centros de datos, seguridad electrónica, energía y
+                obras civiles para hospitales, plantas industriales, instituciones y universidades.
+              </p>
+              <div class="op__acc">
+                <span class="btn">Escríbanos por WhatsApp</span>
+                <span class="btn btn--outline">Ver servicios →</span>
+              </div>
+            </div>
+            <div>
+              <p class="ceja">Sectores atendidos</p>
+              <p class="op__h2">Distintos entornos. <span>Un mismo método.</span></p>
+              <p class="op__cuerpo">
+                Hospitales de Majes, Ocoña, Pisco, Ate, Atalaya, Challhuahuacho, Picota, Saposoa y Jerillo ·
+                YURA S.A. · Hidroeléctrica Machupicchu · Ministerio de Defensa. 26 localidades en 11 regiones,
+                desde 2007.
+              </p>
+              <p class="op__h3">Infraestructura y equipamiento TIC</p>
+              <p class="op__cuerpo">Cableado estructurado y fibra óptica · Centro de datos · Networking · Servidores y almacenamiento</p>
+            </div>
+          </div>
+        </div>
+      </section>
+    ))}
+  </div>
+</Base>
+
+<style>
+  .tip {
+    padding-block: 3rem 5rem;
+    background: var(--paper);
+  }
+  .tip__marca {
+    font: 600 0.75rem var(--f-code);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--orange-strong);
+  }
+  .tip__h {
+    margin-top: 0.5rem;
+    font-size: var(--t-h3);
+  }
+  .tip__p {
+    color: var(--ink-3);
+    margin-bottom: 2rem;
+  }
+  .op {
+    padding-block: 3rem;
+    border-top: 1px solid var(--line);
+    background: linear-gradient(180deg, #f4f7fa, #eaeff4);
+    font-family: var(--fb);
+  }
+  .op:nth-child(odd) {
+    background: #fff;
+  }
+  .op__n {
+    margin-bottom: 1.75rem;
+    font: 600 0.85rem var(--f-code);
+    color: var(--ink-3);
+  }
+  .op__grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: clamp(2rem, 5vw, 5rem);
+  }
+  .op .btn {
+    font-family: var(--fb);
+  }
+  .op__h1,
+  .op__h2,
+  .op__h3 {
+    font-family: var(--ft);
+    font-weight: var(--pt);
+    font-stretch: var(--et);
+    color: var(--ink);
+  }
+  .op__h1 {
+    font-size: clamp(2.4rem, 1.2rem + 3.2vw, 4.2rem);
+    line-height: 0.98;
+    letter-spacing: -0.035em;
+  }
+  .op__h2 {
+    font-size: clamp(2rem, 1.1rem + 2.4vw, 3.4rem);
+    line-height: 1;
+    letter-spacing: -0.035em;
+  }
+  .op__h1 i {
+    display: block;
+    font-style: normal;
+  }
+  .op__h1 span,
+  .op__h2 span {
+    display: block;
+    color: var(--steel);
+  }
+  .op__h3 {
+    margin-top: 1.75rem;
+    font-size: 1.35rem;
+    letter-spacing: -0.015em;
+  }
+  .op__lede {
+    margin-top: 1.25rem;
+    max-width: 30rem;
+    font-size: 1.1rem;
+    line-height: 1.6;
+    color: var(--ink-2);
+  }
+  .op__cuerpo {
+    margin-top: 1rem;
+    color: var(--ink-2);
+    line-height: 1.6;
+  }
+  .op__acc {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 1.5rem;
+  }
+  @media (max-width: 56rem) {
+    .op__grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
